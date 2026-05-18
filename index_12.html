@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TASVAN">
+<meta name="theme-color" content="#0d1117">
+<title>TASVAN — Chantier</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.14);
+  --text:#e6edf3;--text2:#8b949e;--text3:#484f58;
+  --blue:#388bfd;--green:#3fb950;--green2:rgba(63,185,80,0.12);
+  --amber:#d29922;--amber2:rgba(210,153,34,0.12);--red:#f85149;
+  --r:12px;--r2:8px;
+  --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;width:100%;background:var(--bg);color:var(--text);
+  font-family:'DM Sans',sans-serif;overflow:hidden}
+
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);
+  transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.scr.active{transform:translateX(0)}
+.scr.behind{transform:translateX(-28%)}
+.safe{height:var(--safe-t);flex-shrink:0;background:var(--bg)}
+
+#scr-login{transform:translateX(0);align-items:center;justify-content:center;padding:24px}
+.login-logo{font-family:'Syne',sans-serif;font-size:42px;font-weight:800;
+  letter-spacing:-2px;color:var(--text);margin-bottom:4px;text-align:center}
+.login-tag{font-size:13px;color:var(--text2);text-align:center;margin-bottom:44px}
+.login-card{width:100%;max-width:340px;background:var(--bg2);
+  border:1px solid var(--border2);border-radius:var(--r);padding:24px}
+.login-lbl{font-size:12px;font-weight:600;color:var(--text2);
+  letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.login-input{width:100%;background:var(--bg3);border:1.5px solid var(--border2);
+  border-radius:var(--r2);color:var(--text);font-family:'DM Sans',sans-serif;
+  font-size:16px;padding:12px 14px;margin-bottom:20px;outline:none;-webkit-appearance:none}
+.login-input:focus{border-color:var(--blue)}
+.login-btn{width:100%;background:var(--blue);border:none;border-radius:var(--r2);
+  color:#fff;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;
+  padding:14px;cursor:pointer;min-height:50px}
+.login-btn:active{opacity:.85}
+.sep{display:flex;align-items:center;gap:10px;margin:16px 0}
+.sep span{font-size:12px;color:var(--text3)}
+.sep::before,.sep::after{content:'';flex:1;height:1px;background:var(--border)}
+.viewer-btn{width:100%;background:transparent;border:1.5px solid var(--border2);
+  border-radius:var(--r2);color:var(--text2);font-family:'DM Sans',sans-serif;
+  font-size:14px;font-weight:600;padding:12px;cursor:pointer;min-height:46px}
+.viewer-btn:active{background:var(--bg3)}
+.login-err{font-size:13px;color:var(--red);text-align:center;margin-top:12px;min-height:18px}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px 10px;background:var(--bg);border-bottom:1px solid var(--border);flex-shrink:0}
+.tb-left h1{font-family:'Syne',sans-serif;font-size:19px;font-weight:700;
+  letter-spacing:-.5px;color:var(--text)}
+.tb-left p{font-size:12px;color:var(--text2);margin-top:2px}
+.tb-btn{background:var(--bg3);border:1px solid var(--border2);color:var(--text);
+  border-radius:20px;padding:7px 14px;font-size:13px;font-weight:600;
+  cursor:pointer;font-family:inherit;white-space:nowrap;min-height:36px}
+.back-btn{display:flex;align-items:center;gap:4px;background:none;border:none;
+  color:var(--blue);font-size:16px;font-weight:600;cursor:pointer;
+  font-family:inherit;padding:0;min-height:36px;min-width:60px}
+
+.sync-bar{display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:5px 16px;font-size:11px;font-weight:600;letter-spacing:.03em;flex-shrink:0}
+.sync-bar.syncing{background:rgba(56,139,253,.1);color:var(--blue)}
+.sync-bar.ok{background:rgba(63,185,80,.08);color:var(--green)}
+.sync-bar.err{background:rgba(248,81,73,.1);color:var(--red)}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.sync-dot.pulse{animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+.tabs-wrap{background:var(--bg);border-bottom:1px solid var(--border);flex-shrink:0}
+.tabs-scroll{display:flex;gap:7px;overflow-x:auto;padding:10px 16px 11px;scrollbar-width:none}
+.tabs-scroll::-webkit-scrollbar{display:none}
+.tab-pill{flex-shrink:0;min-width:46px;height:36px;padding:0 13px;border-radius:18px;
+  font-size:14px;font-weight:600;border:1.5px solid var(--border2);cursor:pointer;
+  background:var(--bg2);color:var(--text2);font-family:inherit;
+  transition:all .15s;display:flex;align-items:center;justify-content:center}
+.tab-pill.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.tab-pill.done{border-color:var(--green);color:var(--green);background:var(--green2)}
+.tab-pill.active.done{background:var(--green);border-color:var(--green);color:#fff}
+
+.prog-wrap{padding:10px 16px 13px;background:var(--bg);flex-shrink:0}
+.prog-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.prog-label{font-size:13px;font-weight:600;color:var(--text2)}
+.prog-pct{font-size:17px;font-weight:700;color:var(--text)}
+.prog-track{height:8px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px;background:var(--blue);
+  transition:width .4s cubic-bezier(.34,1.2,.64,1)}
+.prog-fill.done{background:var(--green)}
+
+.task-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.task-scroll::-webkit-scrollbar{display:none}
+.sec-hdr{padding:16px 16px 7px;font-size:11px;font-weight:700;
+  letter-spacing:.09em;color:var(--text3);text-transform:uppercase}
+
+.task-row{display:flex;align-items:center;gap:14px;padding:12px 16px;
+  background:var(--bg);border-bottom:1px solid var(--border);
+  cursor:pointer;-webkit-user-select:none;user-select:none;transition:background .1s;min-height:62px}
+.task-row:active{background:var(--bg2)}
+.task-row.viewer-mode{cursor:default}
+.task-row.viewer-mode:active{background:var(--bg)}
+
+.check-ring{width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;
+  transition:all .2s cubic-bezier(.34,1.4,.64,1);background:transparent}
+.task-row.done .check-ring{background:var(--green);border-color:var(--green);transform:scale(1.08)}
+.ck{opacity:0;transform:scale(.3) rotate(-10deg);transition:all .2s cubic-bezier(.34,1.4,.64,1)}
+.task-row.done .ck{opacity:1;transform:scale(1) rotate(0)}
+
+.task-texts{flex:1;display:flex;flex-direction:column;gap:2px;padding:4px 0}
+.task-en-main{font-size:15px;font-weight:600;color:var(--text);line-height:1.3}
+.task-fr-sub{font-size:12px;font-weight:400;color:var(--text2);line-height:1.3}
+.task-row.done .task-en-main{color:var(--text3);text-decoration:line-through;text-decoration-color:var(--text3)}
+.task-row.done .task-fr-sub{color:var(--text3);text-decoration:line-through;text-decoration-color:var(--text3)}
+
+.g-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.g-scroll::-webkit-scrollbar{display:none}
+.hero{margin:14px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px}
+.hero-pct{font-family:'Syne',sans-serif;font-size:56px;font-weight:800;letter-spacing:-3px;color:var(--text);line-height:1}
+.hero-pct sup{font-size:26px;color:var(--text2);font-weight:600;vertical-align:super}
+.hero-sub{font-size:13px;color:var(--text2);margin-top:5px}
+.hero-bar{margin-top:14px}
+.hero-bar .prog-track{height:10px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 14px}
+.stat-c{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.stat-n{font-family:'Syne',sans-serif;font-size:30px;font-weight:700;color:var(--text);letter-spacing:-.5px}
+.stat-l{font-size:12px;font-weight:500;color:var(--text2);margin-top:3px}
+.chart-c{margin:0 16px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.chart-h{font-size:11px;font-weight:700;color:var(--text2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px}
+canvas{display:block}
+.unit-sec-title{padding:4px 16px 9px;font-size:11px;font-weight:700;color:var(--text2);letter-spacing:.07em;text-transform:uppercase}
+.unit-row{display:flex;align-items:center;gap:12px;padding:13px 16px;
+  border-bottom:1px solid var(--border);cursor:pointer;min-height:68px;transition:background .1s}
+.unit-row:active{background:var(--bg2)}
+.unit-ico{width:44px;height:44px;border-radius:10px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;
+  font-family:'Syne',sans-serif;background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.unit-ico.d{background:var(--green2);color:var(--green);border-color:rgba(63,185,80,.25)}
+.unit-ico.p{background:var(--amber2);color:var(--amber);border-color:rgba(210,153,34,.25)}
+.unit-inf{flex:1}
+.unit-inf-n{font-size:15px;font-weight:600;color:var(--text)}
+.unit-inf-s{font-size:12px;color:var(--text2);margin-top:2px}
+.unit-mini{height:4px;background:var(--bg3);border-radius:2px;margin-top:8px;overflow:hidden}
+.unit-mini-f{height:100%;border-radius:2px}
+.chev{color:var(--text3);font-size:18px}
+.reset-btn{margin:16px 16px 8px;width:calc(100% - 32px);padding:14px;
+  background:transparent;border:1.5px solid rgba(248,81,73,.25);border-radius:var(--r);
+  color:var(--red);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;min-height:50px}
+.task-deadline{font-size:11px;font-weight:600;color:var(--text2);white-space:nowrap;flex-shrink:0;text-align:right;line-height:1.2}
+.task-deadline.late{color:var(--red)}
+.late-tag{font-size:9px;font-weight:700;color:var(--red);display:block;text-transform:uppercase;letter-spacing:.04em}
+.bspace{height:calc(var(--safe-b) + 20px);flex-shrink:0}
+
+#loading{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;z-index:999;gap:14px}
+#loading .logo{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;letter-spacing:-2px;color:var(--text)}
+.spin{width:24px;height:24px;border:2.5px solid var(--border2);
+  border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ══ PCT SLIDER ══ */
+.task-pct-wrap{display:flex;flex-direction:column;gap:6px;padding:10px 16px 12px;
+  background:var(--bg2);border-bottom:1px solid var(--border)}
+.task-pct-header{display:flex;align-items:center;justify-content:space-between}
+.task-pct-name{font-size:13px;font-weight:500;color:var(--text);flex:1;padding-right:12px;line-height:1.35}
+.task-pct-val{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;min-width:48px;text-align:right}
+.pct-bar-track{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.pct-bar-fill{height:100%;border-radius:3px;transition:width .3s ease,background .3s}
+.pct-steps{display:flex;gap:3px}
+.pct-step{flex:1;height:30px;border-radius:6px;border:1.5px solid var(--border2);
+  background:var(--bg3);color:var(--text2);font-size:10px;font-weight:700;
+  cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;
+  -webkit-tap-highlight-color:transparent;padding:0;min-width:0;transition:all .1s}
+.pct-step:active{transform:scale(.94)}
+.pct-step.active-step{color:#fff;border-color:transparent}
+.task-row .pct-mini{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;
+  min-width:36px;text-align:right;flex-shrink:0}
+.task-row .pct-mini-bar{width:34px;height:3px;background:var(--bg3);border-radius:2px;margin-top:3px}
+.task-row .pct-mini-fill{height:100%;border-radius:2px;transition:width .3s}
+
+/* ══ PHOTOS ══ */
+.task-photos-section{margin-top:8px;border-top:1px solid var(--border);padding-top:8px}
+.task-photos-label{font-size:10px;font-weight:700;color:var(--text2);
+  letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;
+  display:flex;align-items:center;justify-content:space-between}
+.task-photo-count{background:rgba(56,139,253,.12);color:var(--blue);
+  border-radius:7px;padding:1px 7px;font-size:10px;font-weight:700}
+.task-photos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
+.task-photo-thumb{aspect-ratio:1;border-radius:8px;overflow:hidden;
+  position:relative;background:var(--bg3);cursor:pointer;border:1px solid var(--border)}
+.task-photo-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.task-photo-del{position:absolute;top:3px;right:3px;width:17px;height:17px;
+  border-radius:50%;background:rgba(248,81,73,.9);color:#fff;font-size:9px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;z-index:2}
+.task-photo-add{border:2px dashed var(--border2);background:transparent;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;cursor:pointer;border-radius:8px;aspect-ratio:1;font-family:inherit}
+.task-photo-add-ico{font-size:20px;opacity:.4}
+.task-photo-add-lbl{font-size:9px;color:var(--text3);font-weight:600;text-align:center}
+
+/* ══ PHOTO VIEWER ══ */
+.photo-viewer{position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:999;
+  display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .2s}
+.photo-viewer.open{opacity:1;pointer-events:all}
+.pv-topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;flex-shrink:0}
+.pv-close-btn{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);
+  border:none;color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pv-viewer-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:#fff}
+.pv-del-btn{width:34px;height:34px;border-radius:50%;background:rgba(248,81,73,.2);
+  border:none;color:var(--red);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pv-img-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:8px;overflow:hidden}
+.pv-img-wrap img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.pv-nav{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px 16px;flex-shrink:0}
+.pv-nav-btn{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);
+  border:none;color:#fff;font-size:22px;cursor:pointer}
+.pv-dots{display:flex;gap:6px;align-items:center}
+.pv-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3)}
+.pv-dot.active{background:#fff;width:8px;height:8px}
+
+/* ══ LATE & REPORT BUTTONS ══ */
+.late-btn{margin:8px 16px 4px;width:calc(100% - 32px);padding:13px;
+  background:rgba(248,81,73,.08);border:1.5px solid rgba(248,81,73,.25);border-radius:var(--r);
+  color:var(--red);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:48px}
+.late-btn:active{background:rgba(248,81,73,.18)}
+.report-btn{margin:8px 16px 16px;width:calc(100% - 32px);padding:13px;
+  background:rgba(56,139,253,.08);border:1.5px solid rgba(56,139,253,.2);border-radius:var(--r);
+  color:var(--blue);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:48px}
+.report-btn:active{background:rgba(56,139,253,.18)}
+.late-count-badge{display:inline-block;background:var(--red);color:#fff;
+  border-radius:10px;padding:1px 8px;font-size:11px;font-weight:700;margin-left:8px;vertical-align:middle}
+
+/* ══ LATE SCREEN ══ */
+.late-summary-bar{margin:12px 16px;background:rgba(248,81,73,.06);border:1px solid rgba(248,81,73,.18);
+  border-radius:var(--r);padding:13px 16px;display:flex;align-items:center;justify-content:space-between}
+.lsb-lbl{font-size:13px;color:var(--text2)}.lsb-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--red)}
+.late-unit-blk{margin:0 16px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.late-unit-hdr{display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;background:rgba(248,81,73,.06);border-bottom:1px solid rgba(248,81,73,.12)}
+.late-unit-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700}
+.late-unit-cnt{font-size:11px;font-weight:700;color:var(--red)}
+.late-task-row{display:flex;align-items:flex-start;gap:10px;padding:9px 14px;border-bottom:1px solid var(--border)}
+.late-task-row:last-child{border-bottom:none}
+.late-ico{font-size:15px;flex-shrink:0;margin-top:1px}
+.late-task-body{flex:1;min-width:0}
+.late-task-en{font-size:13px;font-weight:500}.late-task-fr{font-size:11px;color:var(--text2);margin-top:1px}
+.late-task-dl{font-size:11px;font-weight:700;color:var(--red);margin-top:3px}
+.late-task-pct{font-size:11px;color:var(--amber);margin-top:2px}
+.late-task-sec{font-size:10px;color:var(--text3);letter-spacing:.04em;text-transform:uppercase;margin-top:2px}
+.late-export-btn,.rpt-export-btn{margin:4px 16px 8px;width:calc(100% - 32px);padding:12px;
+  border:none;border-radius:var(--r);color:#fff;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;min-height:46px}
+.late-export-btn{background:var(--red)}.rpt-export-btn{background:var(--blue)}
+
+/* ══ REPORT SCREEN ══ */
+.rpt-hdr{padding:16px 16px 6px}.rpt-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700}
+.rpt-week{font-size:12px;color:var(--text2);margin-top:2px}
+.rpt-summary{margin:0 16px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px}
+.rpt-sum-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.rpt-sum-lbl{font-size:13px;color:var(--text2)}.rpt-sum-val{font-size:13px;font-weight:700}
+.rpt-unit{margin:0 16px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.rpt-unit-hdr{display:flex;align-items:center;justify-content:space-between;
+  padding:11px 14px;border-bottom:1px solid var(--border);background:var(--bg3)}
+.rpt-unit-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700}
+.rpt-unit-pct{font-size:12px;font-weight:700;color:var(--green)}
+.rpt-unit-pct.partial{color:var(--amber)}.rpt-unit-pct.zero{color:var(--text3)}
+.rpt-task{display:flex;align-items:flex-start;gap:10px;padding:9px 14px;border-bottom:1px solid var(--border)}
+.rpt-task:last-child{border-bottom:none}
+.rpt-tick{font-size:13px;flex-shrink:0;margin-top:1px}
+.rpt-task-texts{flex:1}.rpt-task-en{font-size:13px;font-weight:500}.rpt-task-fr{font-size:11px;color:var(--text2);margin-top:1px}
+.rpt-task-pct{font-size:11px;font-weight:700;margin-top:2px}.rpt-empty{padding:12px;font-size:12px;color:var(--text3);text-align:center;font-style:italic}
+
+/* ══ CUSTOM TASKS ══ */
+.custom-tasks-section{margin-bottom:4px}
+.ct-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px}
+.ct-title{font-size:11px;font-weight:700;color:var(--text2);letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.ct-open-count{background:rgba(249,115,22,.15);color:var(--orange);border-radius:9px;padding:1px 7px;font-size:10px;font-weight:700}
+.ct-add-btn{width:28px;height:28px;border-radius:8px;background:rgba(56,139,253,.1);
+  border:1px solid rgba(56,139,253,.2);color:var(--blue);font-size:20px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;line-height:1}
+.ct-card{margin:0 16px 10px;border-radius:var(--r);overflow:hidden;border:1.5px solid}
+.ct-card.open-task{border-color:rgba(249,115,22,.35);background:rgba(249,115,22,.03)}
+.ct-card.done-task{border-color:rgba(63,185,80,.25);background:rgba(63,185,80,.02)}
+.ct-card-top{padding:12px 14px 10px;display:flex;align-items:flex-start;gap:10px}
+.ct-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.ct-dot.open{background:var(--orange);box-shadow:0 0 5px var(--orange)}
+.ct-dot.done{background:var(--green)}
+.ct-body{flex:1;min-width:0}
+.ct-meta{font-size:10px;color:var(--text3);margin-bottom:5px;display:flex;align-items:center;gap:8px}
+.ct-open-badge{background:rgba(249,115,22,.15);color:var(--orange);border-radius:5px;padding:1px 7px;font-size:9px;font-weight:700;text-transform:uppercase}
+.ct-done-badge{background:rgba(63,185,80,.12);color:var(--green);border-radius:5px;padding:1px 7px;font-size:9px;font-weight:700;text-transform:uppercase}
+.ct-text{font-size:13px;font-weight:500;color:var(--text);line-height:1.45}
+.ct-photos-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.ct-photo-thumb{width:54px;height:54px;border-radius:7px;overflow:hidden;cursor:pointer;background:var(--bg3);flex-shrink:0}
+.ct-photo-thumb img{width:100%;height:100%;object-fit:cover}
+.ct-actions{display:flex;gap:6px;padding:6px 14px 12px}
+.ct-btn{flex:1;padding:8px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid;text-align:center;font-family:inherit}
+.ct-btn:active{opacity:.8}
+.ct-btn-done{background:rgba(63,185,80,.08);border-color:rgba(63,185,80,.25);color:var(--green)}
+.ct-btn-edit{background:rgba(56,139,253,.07);border-color:rgba(56,139,253,.18);color:var(--blue)}
+.ct-btn-del{background:rgba(248,81,73,.07);border-color:rgba(248,81,73,.18);color:var(--red)}
+
+/* ══ PIN MODAL ══ */
+.pin-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;
+  display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;pointer-events:none;transition:.2s}
+.pin-overlay.open{opacity:1;pointer-events:all}
+.pin-sheet{width:100%;max-width:480px;background:var(--bg2);border-radius:20px 20px 0 0;
+  border-top:1px solid var(--border2);
+  padding:20px 20px max(20px,env(safe-area-inset-bottom));
+  transform:translateY(100%);transition:.28s cubic-bezier(.4,0,.2,1)}
+.pin-overlay.open .pin-sheet{transform:translateY(0)}
+.pin-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;text-align:center;margin-bottom:4px}
+.pin-sub{font-size:12px;color:var(--text2);text-align:center;margin-bottom:16px}
+.pin-input{width:100%;background:var(--bg3);border:1.5px solid var(--border2);border-radius:var(--r);
+  padding:12px;color:var(--text);font-family:inherit;font-size:26px;font-weight:700;
+  text-align:center;outline:none;letter-spacing:.4em;margin-bottom:8px}
+.pin-input:focus{border-color:var(--blue)}
+.pin-error{font-size:12px;color:var(--red);text-align:center;margin-bottom:8px;min-height:18px}
+.pin-confirm{width:100%;padding:13px;border-radius:var(--r);background:var(--blue);color:#fff;
+  font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;border:none;margin-bottom:8px}
+.pin-cancel{width:100%;padding:11px;border-radius:var(--r);background:transparent;color:var(--text2);
+  font-family:inherit;font-size:13px;cursor:pointer;border:1px solid var(--border2)}
+
+/* ══ TASK EDITOR ══ */
+.editor-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;
+  display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;pointer-events:none;transition:.2s}
+.editor-overlay.open{opacity:1;pointer-events:all}
+.editor-sheet{width:100%;max-width:480px;background:var(--bg2);border-radius:20px 20px 0 0;
+  border-top:1px solid var(--border2);
+  padding:0 0 max(20px,env(safe-area-inset-bottom));
+  transform:translateY(100%);transition:.28s cubic-bezier(.4,0,.2,1);
+  max-height:88vh;overflow-y:auto}
+.editor-sheet::-webkit-scrollbar{display:none}
+.editor-overlay.open .editor-sheet{transform:translateY(0)}
+.es-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:12px auto 14px}
+.es-body{padding:0 16px 4px}
+.es-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:14px}
+.es-lbl{font-size:10px;font-weight:700;color:var(--text2);letter-spacing:.1em;text-transform:uppercase;margin:10px 0 6px}
+.es-textarea{width:100%;background:var(--bg3);border:1.5px solid var(--border2);border-radius:var(--r);
+  padding:10px 12px;color:var(--text);font-family:inherit;font-size:13px;outline:none;resize:none;line-height:1.5}
+.es-textarea:focus{border-color:var(--blue)}
+.es-textarea::placeholder{color:var(--text3)}
+.es-photos-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.es-photo{aspect-ratio:1;border-radius:8px;overflow:hidden;position:relative;background:var(--bg3);cursor:pointer}
+.es-photo img{width:100%;height:100%;object-fit:cover}
+.es-photo-del{position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;
+  background:rgba(248,81,73,.9);color:#fff;font-size:9px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;z-index:2}
+.es-add-photo{border:2px dashed var(--border2);background:transparent;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  cursor:pointer;aspect-ratio:1;border-radius:8px}
+.es-add-ico{font-size:22px;opacity:.35}.es-add-lbl{font-size:9px;color:var(--text3);font-weight:600;text-align:center}
+.es-save{width:100%;padding:13px;border-radius:var(--r);background:var(--blue);color:#fff;
+  font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;border:none;margin-top:6px}
+.es-save:active{opacity:.85}
+
+/* ── UPLOAD PROGRESS ── */
+.upload-progress{display:flex;align-items:center;gap:8px;padding:8px 0;
+  font-size:12px;font-weight:600;color:var(--amber)}
+.upload-spinner{width:14px;height:14px;border:2px solid rgba(234,179,8,.3);
+  border-top-color:var(--amber);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div id="loading"><div class="logo">TASVAN</div><div class="spin"></div></div>
+
+<div class="scr" id="scr-login" style="display:none!important">
+  <div style="width:100%;max-width:380px;display:flex;flex-direction:column;align-items:center;padding:24px">
+    <div class="login-logo">TASVAN</div>
+    <div class="login-tag">Construction site tracking — Shared in real time</div>
+    <div class="login-card">
+      <div class="login-lbl">Admin code</div>
+      <input class="login-input" type="password" id="pwd" placeholder="Enter code" autocomplete="off">
+      <button class="login-btn" onclick="tryAdmin()">Admin access</button>
+      <div class="sep"><span>or / ou</span></div>
+      <button class="viewer-btn" onclick="enterViewer()">👁 View progress — Voir l'avancement</button>
+      <div class="login-err" id="lerr"></div>
+    </div>
+  </div>
+</div>
+
+<div class="scr" id="scr-list">
+  <div class="safe"></div>
+  <div class="topbar">
+    <div class="tb-left">
+      <h1 id="utitle">Unité 1</h1>
+      <p id="usub">—</p>
+    </div>
+    <button class="tb-btn" onclick="openGlobal()">Overview / Bilan</button>
+  </div>
+  <div id="sbar-list" class="sync-bar ok">
+    <div class="sync-dot"></div><span id="stxt-list">Synced</span>
+  </div>
+  <div class="tabs-wrap"><div class="tabs-scroll" id="tabs"></div></div>
+  <div class="prog-wrap">
+    <div class="prog-meta">
+      <span class="prog-label">Progress / Progression</span>
+      <span class="prog-pct" id="upct">0%</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="ubar" style="width:0%"></div></div>
+  </div>
+  <div class="task-scroll" id="task-list"></div>
+</div>
+
+<div class="scr" id="scr-global">
+  <div class="safe"></div>
+  <div class="topbar">
+    <button class="back-btn" onclick="closeGlobal()">‹ Back</button>
+    <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700">Overview / Bilan</div>
+    <div style="width:64px"></div>
+  </div>
+  <div id="sbar-global" class="sync-bar ok">
+    <div class="sync-dot"></div><span id="stxt-global">Synced</span>
+  </div>
+  <div class="g-scroll" id="gcontent"></div>
+</div>
+
+
+<!-- PHOTO VIEWER -->
+<div class="photo-viewer" id="photoViewer">
+  <div class="pv-topbar">
+    <button class="pv-close-btn" onclick="closePV()">✕</button>
+    <div class="pv-viewer-title" id="pvTitle">Photo</div>
+    <button class="pv-del-btn" id="pvDelBtn" onclick="deletePVPhoto()">🗑</button>
+  </div>
+  <div class="pv-img-wrap"><img id="pvImg" src="" alt=""></div>
+  <div class="pv-nav">
+    <button class="pv-nav-btn" onclick="navPV(-1)">‹</button>
+    <div class="pv-dots" id="pvDots"></div>
+    <button class="pv-nav-btn" onclick="navPV(1)">›</button>
+  </div>
+</div>
+
+<!-- LATE SCREEN -->
+<div class="scr" id="scr-late">
+  <div class="safe"></div>
+  <div class="topbar">
+    <button class="back-btn" onclick="closeLate()">&#8249; Back</button>
+    <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--red)">🔴 Late tasks</div>
+    <div style="width:64px"></div>
+  </div>
+  <div class="g-scroll" id="late-content"></div>
+</div>
+
+<!-- REPORT SCREEN -->
+<div class="scr" id="scr-report">
+  <div class="safe"></div>
+  <div class="topbar">
+    <button class="back-btn" onclick="closeReport()">&#8249; Back</button>
+    <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700">📋 Weekly Report</div>
+    <div style="width:64px"></div>
+  </div>
+  <div class="g-scroll" id="rpt-content"></div>
+</div>
+
+<!-- PIN MODAL -->
+<div class="pin-overlay" id="pinOverlay">
+  <div class="pin-sheet">
+    <div class="pin-title">🔐 Admin — Custom Tasks</div>
+    <div class="pin-sub">Enter your code to manage tasks</div>
+    <input class="pin-input" id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off">
+    <div class="pin-error" id="pinError"></div>
+    <button class="pin-confirm" onclick="confirmPin()">Confirm</button>
+    <button class="pin-cancel" onclick="closePin()">Cancel</button>
+  </div>
+</div>
+
+<!-- TASK EDITOR -->
+<div class="editor-overlay" id="editorOverlay">
+  <div class="editor-sheet">
+    <div class="es-handle"></div>
+    <div class="es-body">
+      <div class="es-title" id="esTitle">New task</div>
+      <div class="es-lbl">Description</div>
+      <textarea class="es-textarea" id="esText" rows="3" placeholder="Describe the task or modification needed..."></textarea>
+      <div class="es-lbl">Photos</div>
+      <div class="es-photos-grid" id="esPhotosGrid"></div>
+      <button class="es-save" onclick="saveCustomTask()">💾 Save task</button>
+    </div>
+  </div>
+</div>
+
+<!-- FILE INPUTS -->
+<input type="file" id="taskPhotoInput" accept="image/*" multiple style="display:none">
+<input type="file" id="ctPhotoInput" accept="image/*" multiple style="display:none">
+
+<script>
+// ══════════════════════════════════
+// CONFIG  ← colle ton URL Firebase ici
+// ══════════════════════════════════
+const ADMIN_CODE   = "tasvan";
+const DATES = {"1": {"0": {"f": "22 Apr", "i": "2026-04-22"}, "1": {"f": "27 Apr", "i": "2026-04-27"}, "2": {"f": "29 Apr", "i": "2026-04-29"}, "3": {"f": "30 Apr", "i": "2026-04-30"}, "4": {"f": "04 May", "i": "2026-05-04"}, "5": {"f": "25 May", "i": "2026-05-25"}, "6": {"f": "07 May", "i": "2026-05-07"}, "7": {"f": "22 Apr", "i": "2026-04-22"}, "8": {"f": "27 Apr", "i": "2026-04-27"}, "9": {"f": "29 Apr", "i": "2026-04-29"}, "10": {"f": "03 May", "i": "2026-05-03"}, "11": {"f": "30 Apr", "i": "2026-04-30"}, "12": {"f": "02 May", "i": "2026-05-02"}, "13": {"f": "04 May", "i": "2026-05-04"}, "14": {"f": "01 May", "i": "2026-05-01"}, "15": {"f": "13 May", "i": "2026-05-13"}, "16": {"f": "17 May", "i": "2026-05-17"}, "17": {"f": "16 May", "i": "2026-05-16"}, "18": {"f": "18 May", "i": "2026-05-18"}, "19": {"f": "16 May", "i": "2026-05-16"}, "20": {"f": "18 May", "i": "2026-05-18"}, "21": {"f": "18 May", "i": "2026-05-18"}, "22": {"f": "29 May", "i": "2026-05-29"}, "23": {"f": "29 May", "i": "2026-05-29"}, "24": {"f": "22 May", "i": "2026-05-22"}, "25": {"f": "21 May", "i": "2026-05-21"}, "26": {"f": "19 May", "i": "2026-05-19"}, "27": {"f": "21 May", "i": "2026-05-21"}, "28": {"f": "20 May", "i": "2026-05-20"}, "29": {"f": "22 May", "i": "2026-05-22"}, "30": {"f": "22 May", "i": "2026-05-22"}, "31": {"f": "26 May", "i": "2026-05-26"}, "32": {"f": "23 Apr", "i": "2026-04-23"}, "33": {"f": "28 May", "i": "2026-05-28"}, "34": {"f": "28 May", "i": "2026-05-28"}, "35": {"f": "29 May", "i": "2026-05-29"}, "36": {"f": "01 May", "i": "2026-05-01"}, "37": {"f": "04 May", "i": "2026-05-04"}, "38": {"f": "09 May", "i": "2026-05-09"}, "39": {"f": "11 May", "i": "2026-05-11"}, "40": {"f": "13 May", "i": "2026-05-13"}, "41": {"f": "07 Jun", "i": "2026-06-07"}, "42": {"f": "08 Jun", "i": "2026-06-08"}, "43": {"f": "08 Jun", "i": "2026-06-08"}, "44": {"f": "21 May", "i": "2026-05-21"}, "45": {"f": "14 May", "i": "2026-05-14"}, "46": {"f": "09 Jun", "i": "2026-06-09"}}, "2": {"0": {"f": "22 Apr", "i": "2026-04-22"}, "1": {"f": "27 Apr", "i": "2026-04-27"}, "2": {"f": "29 Apr", "i": "2026-04-29"}, "3": {"f": "30 Apr", "i": "2026-04-30"}, "4": {"f": "04 May", "i": "2026-05-04"}, "5": {"f": "09 May", "i": "2026-05-09"}, "6": {"f": "19 May", "i": "2026-05-19"}, "7": {"f": "22 Apr", "i": "2026-04-22"}, "8": {"f": "27 Apr", "i": "2026-04-27"}, "9": {"f": "29 Apr", "i": "2026-04-29"}, "10": {"f": "30 Apr", "i": "2026-04-30"}, "11": {"f": "02 May", "i": "2026-05-02"}, "12": {"f": "04 May", "i": "2026-05-04"}, "13": {"f": "01 May", "i": "2026-05-01"}, "14": {"f": "13 May", "i": "2026-05-13"}, "15": {"f": "17 May", "i": "2026-05-17"}, "16": {"f": "16 May", "i": "2026-05-16"}, "17": {"f": "18 May", "i": "2026-05-18"}, "18": {"f": "16 May", "i": "2026-05-16"}, "19": {"f": "18 May", "i": "2026-05-18"}, "20": {"f": "18 May", "i": "2026-05-18"}, "21": {"f": "29 May", "i": "2026-05-29"}, "22": {"f": "29 May", "i": "2026-05-29"}, "23": {"f": "22 May", "i": "2026-05-22"}, "24": {"f": "21 May", "i": "2026-05-21"}, "25": {"f": "21 May", "i": "2026-05-21"}, "26": {"f": "20 May", "i": "2026-05-20"}, "27": {"f": "22 May", "i": "2026-05-22"}, "28": {"f": "22 May", "i": "2026-05-22"}, "29": {"f": "26 May", "i": "2026-05-26"}, "30": {"f": "23 Apr", "i": "2026-04-23"}, "31": {"f": "28 May", "i": "2026-05-28"}, "32": {"f": "28 May", "i": "2026-05-28"}, "33": {"f": "29 May", "i": "2026-05-29"}, "34": {"f": "01 May", "i": "2026-05-01"}, "35": {"f": "04 May", "i": "2026-05-04"}, "36": {"f": "09 May", "i": "2026-05-09"}, "37": {"f": "11 May", "i": "2026-05-11"}, "38": {"f": "13 May", "i": "2026-05-13"}, "39": {"f": "07 Jun", "i": "2026-06-07"}, "40": {"f": "08 Jun", "i": "2026-06-08"}, "41": {"f": "08 Jun", "i": "2026-06-08"}, "42": {"f": "19 May", "i": "2026-05-19"}, "43": {"f": "14 May", "i": "2026-05-14"}, "44": {"f": "09 Jun", "i": "2026-06-09"}}, "3": {"0": {"f": "22 Apr", "i": "2026-04-22"}, "1": {"f": "27 Apr", "i": "2026-04-27"}, "2": {"f": "29 Apr", "i": "2026-04-29"}, "3": {"f": "30 Apr", "i": "2026-04-30"}, "4": {"f": "04 May", "i": "2026-05-04"}, "5": {"f": "09 May", "i": "2026-05-09"}, "6": {"f": "07 May", "i": "2026-05-07"}, "7": {"f": "22 Apr", "i": "2026-04-22"}, "8": {"f": "27 Apr", "i": "2026-04-27"}, "9": {"f": "29 Apr", "i": "2026-04-29"}, "10": {"f": "30 Apr", "i": "2026-04-30"}, "11": {"f": "02 May", "i": "2026-05-02"}, "12": {"f": "04 May", "i": "2026-05-04"}, "13": {"f": "01 May", "i": "2026-05-01"}, "14": {"f": "13 May", "i": "2026-05-13"}, "15": {"f": "17 May", "i": "2026-05-17"}, "16": {"f": "16 May", "i": "2026-05-16"}, "17": {"f": "18 May", "i": "2026-05-18"}, "18": {"f": "16 May", "i": "2026-05-16"}, "19": {"f": "18 May", "i": "2026-05-18"}, "20": {"f": "18 May", "i": "2026-05-18"}, "21": {"f": "29 May", "i": "2026-05-29"}, "22": {"f": "29 May", "i": "2026-05-29"}, "23": {"f": "22 May", "i": "2026-05-22"}, "24": {"f": "21 May", "i": "2026-05-21"}, "25": {"f": "21 May", "i": "2026-05-21"}, "26": {"f": "20 May", "i": "2026-05-20"}, "27": {"f": "22 May", "i": "2026-05-22"}, "28": {"f": "22 May", "i": "2026-05-22"}, "29": {"f": "26 May", "i": "2026-05-26"}, "30": {"f": "23 Apr", "i": "2026-04-23"}, "31": {"f": "17 May", "i": "2026-05-17"}, "32": {"f": "28 May", "i": "2026-05-28"}, "33": {"f": "29 May", "i": "2026-05-29"}, "34": {"f": "01 May", "i": "2026-05-01"}, "35": {"f": "04 May", "i": "2026-05-04"}, "36": {"f": "09 May", "i": "2026-05-09"}, "37": {"f": "11 May", "i": "2026-05-11"}, "38": {"f": "13 May", "i": "2026-05-13"}, "39": {"f": "07 Jun", "i": "2026-06-07"}, "40": {"f": "08 Jun", "i": "2026-06-08"}, "41": {"f": "08 Jun", "i": "2026-06-08"}, "42": {"f": "19 May", "i": "2026-05-19"}, "43": {"f": "14 May", "i": "2026-05-14"}, "44": {"f": "09 Jun", "i": "2026-06-09"}}, "4": {"0": {"f": "22 Apr", "i": "2026-04-22"}, "1": {"f": "27 Apr", "i": "2026-04-27"}, "2": {"f": "29 Apr", "i": "2026-04-29"}, "3": {"f": "30 Apr", "i": "2026-04-30"}, "4": {"f": "04 May", "i": "2026-05-04"}, "5": {"f": "09 May", "i": "2026-05-09"}, "6": {"f": "17 May", "i": "2026-05-17"}, "7": {"f": "14 May", "i": "2026-05-14"}, "8": {"f": "07 May", "i": "2026-05-07"}, "9": {"f": "22 Apr", "i": "2026-04-22"}, "10": {"f": "27 Apr", "i": "2026-04-27"}, "11": {"f": "29 Apr", "i": "2026-04-29"}, "12": {"f": "30 Apr", "i": "2026-04-30"}, "13": {"f": "03 May", "i": "2026-05-03"}, "14": {"f": "15 May", "i": "2026-05-15"}, "15": {"f": "02 May", "i": "2026-05-02"}, "16": {"f": "04 May", "i": "2026-05-04"}, "17": {"f": "01 May", "i": "2026-05-01"}, "18": {"f": "13 May", "i": "2026-05-13"}, "19": {"f": "17 May", "i": "2026-05-17"}, "20": {"f": "16 May", "i": "2026-05-16"}, "21": {"f": "18 May", "i": "2026-05-18"}, "22": {"f": "16 May", "i": "2026-05-16"}, "23": {"f": "18 May", "i": "2026-05-18"}, "24": {"f": "18 May", "i": "2026-05-18"}, "25": {"f": "29 May", "i": "2026-05-29"}, "26": {"f": "29 May", "i": "2026-05-29"}, "27": {"f": "22 May", "i": "2026-05-22"}, "28": {"f": "21 May", "i": "2026-05-21"}, "29": {"f": "21 May", "i": "2026-05-21"}, "30": {"f": "20 May", "i": "2026-05-20"}, "31": {"f": "22 May", "i": "2026-05-22"}, "32": {"f": "22 May", "i": "2026-05-22"}, "33": {"f": "26 May", "i": "2026-05-26"}, "34": {"f": "23 Apr", "i": "2026-04-23"}, "35": {"f": "28 May", "i": "2026-05-28"}, "36": {"f": "23 May", "i": "2026-05-23"}, "37": {"f": "28 May", "i": "2026-05-28"}, "38": {"f": "29 May", "i": "2026-05-29"}, "39": {"f": "01 May", "i": "2026-05-01"}, "40": {"f": "04 May", "i": "2026-05-04"}, "41": {"f": "09 May", "i": "2026-05-09"}, "42": {"f": "11 May", "i": "2026-05-11"}, "43": {"f": "13 May", "i": "2026-05-13"}, "44": {"f": "07 Jun", "i": "2026-06-07"}, "45": {"f": "08 Jun", "i": "2026-06-08"}, "46": {"f": "08 Jun", "i": "2026-06-08"}, "47": {"f": "19 May", "i": "2026-05-19"}, "48": {"f": "14 May", "i": "2026-05-14"}, "49": {"f": "09 Jun", "i": "2026-06-09"}}, "5": {"0": {"f": "22 Apr", "i": "2026-04-22"}, "1": {"f": "27 Apr", "i": "2026-04-27"}, "2": {"f": "29 Apr", "i": "2026-04-29"}, "3": {"f": "30 Apr", "i": "2026-04-30"}, "4": {"f": "04 May", "i": "2026-05-04"}, "5": {"f": "09 May", "i": "2026-05-09"}, "6": {"f": "17 May", "i": "2026-05-17"}, "7": {"f": "14 May", "i": "2026-05-14"}, "8": {"f": "07 May", "i": "2026-05-07"}, "9": {"f": "22 Apr", "i": "2026-04-22"}, "10": {"f": "27 Apr", "i": "2026-04-27"}, "11": {"f": "29 Apr", "i": "2026-04-29"}, "12": {"f": "30 Apr", "i": "2026-04-30"}, "13": {"f": "03 May", "i": "2026-05-03"}, "14": {"f": "15 May", "i": "2026-05-15"}, "15": {"f": "02 May", "i": "2026-05-02"}, "16": {"f": "04 May", "i": "2026-05-04"}, "17": {"f": "01 May", "i": "2026-05-01"}, "18": {"f": "13 May", "i": "2026-05-13"}, "19": {"f": "17 May", "i": "2026-05-17"}, "20": {"f": "16 May", "i": "2026-05-16"}, "21": {"f": "18 May", "i": "2026-05-18"}, "22": {"f": "16 May", "i": "2026-05-16"}, "23": {"f": "18 May", "i": "2026-05-18"}, "24": {"f": "18 May", "i": "2026-05-18"}, "25": {"f": "29 May", "i": "2026-05-29"}, "26": {"f": "29 May", "i": "2026-05-29"}, "27": {"f": "22 May", "i": "2026-05-22"}, "28": {"f": "21 May", "i": "2026-05-21"}, "29": {"f": "21 May", "i": "2026-05-21"}, "30": {"f": "20 May", "i": "2026-05-20"}, "31": {"f": "22 May", "i": "2026-05-22"}, "32": {"f": "22 May", "i": "2026-05-22"}, "33": {"f": "26 May", "i": "2026-05-26"}, "34": {"f": "23 Apr", "i": "2026-04-23"}, "35": {"f": "28 May", "i": "2026-05-28"}, "36": {"f": "23 May", "i": "2026-05-23"}, "37": {"f": "28 May", "i": "2026-05-28"}, "38": {"f": "29 May", "i": "2026-05-29"}, "39": {"f": "01 May", "i": "2026-05-01"}, "40": {"f": "04 May", "i": "2026-05-04"}, "41": {"f": "09 May", "i": "2026-05-09"}, "42": {"f": "11 May", "i": "2026-05-11"}, "43": {"f": "13 May", "i": "2026-05-13"}, "44": {"f": "07 Jun", "i": "2026-06-07"}, "45": {"f": "08 Jun", "i": "2026-06-08"}, "46": {"f": "08 Jun", "i": "2026-06-08"}, "47": {"f": "19 May", "i": "2026-05-19"}, "48": {"f": "14 May", "i": "2026-05-14"}, "49": {"f": "09 Jun", "i": "2026-06-09"}}, "6": {"0": {"f": "22 Apr", "i": "2026-04-22"}, "1": {"f": "27 Apr", "i": "2026-04-27"}, "2": {"f": "29 Apr", "i": "2026-04-29"}, "3": {"f": "30 Apr", "i": "2026-04-30"}, "4": {"f": "04 May", "i": "2026-05-04"}, "5": {"f": "09 May", "i": "2026-05-09"}, "6": {"f": "07 May", "i": "2026-05-07"}, "7": {"f": "22 Apr", "i": "2026-04-22"}, "8": {"f": "27 Apr", "i": "2026-04-27"}, "9": {"f": "29 Apr", "i": "2026-04-29"}, "10": {"f": "30 Apr", "i": "2026-04-30"}, "11": {"f": "02 May", "i": "2026-05-02"}, "12": {"f": "04 May", "i": "2026-05-04"}, "13": {"f": "01 May", "i": "2026-05-01"}, "14": {"f": "13 May", "i": "2026-05-13"}, "15": {"f": "17 May", "i": "2026-05-17"}, "16": {"f": "16 May", "i": "2026-05-16"}, "17": {"f": "18 May", "i": "2026-05-18"}, "18": {"f": "16 May", "i": "2026-05-16"}, "19": {"f": "18 May", "i": "2026-05-18"}, "20": {"f": "18 May", "i": "2026-05-18"}, "21": {"f": "29 May", "i": "2026-05-29"}, "22": {"f": "29 May", "i": "2026-05-29"}, "23": {"f": "07 Jun", "i": "2026-06-07"}, "24": {"f": "08 Jun", "i": "2026-06-08"}, "25": {"f": "08 Jun", "i": "2026-06-08"}, "26": {"f": "20 May", "i": "2026-05-20"}, "27": {"f": "22 May", "i": "2026-05-22"}, "28": {"f": "22 May", "i": "2026-05-22"}, "29": {"f": "26 May", "i": "2026-05-26"}, "30": {"f": "23 Apr", "i": "2026-04-23"}, "31": {"f": "28 May", "i": "2026-05-28"}, "32": {"f": "28 May", "i": "2026-05-28"}, "33": {"f": "29 May", "i": "2026-05-29"}, "34": {"f": "01 May", "i": "2026-05-01"}, "35": {"f": "04 May", "i": "2026-05-04"}, "36": {"f": "09 May", "i": "2026-05-09"}, "37": {"f": "11 May", "i": "2026-05-11"}, "38": {"f": "13 May", "i": "2026-05-13"}, "39": {"f": "31 May", "i": "2026-05-31"}, "40": {"f": "31 May", "i": "2026-05-31"}, "41": {"f": "31 May", "i": "2026-05-31"}, "42": {"f": "19 May", "i": "2026-05-19"}, "43": {"f": "14 May", "i": "2026-05-14"}, "44": {"f": "09 Jun", "i": "2026-06-09"}}, "7": {"0": {"f": "22 Apr", "i": "2026-04-22"}, "1": {"f": "27 Apr", "i": "2026-04-27"}, "2": {"f": "29 Apr", "i": "2026-04-29"}, "3": {"f": "30 Apr", "i": "2026-04-30"}, "4": {"f": "04 May", "i": "2026-05-04"}, "5": {"f": "09 May", "i": "2026-05-09"}, "6": {"f": "15 May", "i": "2026-05-15"}, "7": {"f": "07 May", "i": "2026-05-07"}, "8": {"f": "22 Apr", "i": "2026-04-22"}, "9": {"f": "27 Apr", "i": "2026-04-27"}, "10": {"f": "29 Apr", "i": "2026-04-29"}, "11": {"f": "30 Apr", "i": "2026-04-30"}, "12": {"f": "17 May", "i": "2026-05-17"}, "13": {"f": "02 May", "i": "2026-05-02"}, "14": {"f": "04 May", "i": "2026-05-04"}, "15": {"f": "01 May", "i": "2026-05-01"}, "16": {"f": "13 May", "i": "2026-05-13"}, "17": {"f": "17 May", "i": "2026-05-17"}, "18": {"f": "16 May", "i": "2026-05-16"}, "19": {"f": "18 May", "i": "2026-05-18"}, "20": {"f": "16 May", "i": "2026-05-16"}, "21": {"f": "18 May", "i": "2026-05-18"}, "22": {"f": "18 May", "i": "2026-05-18"}, "23": {"f": "29 May", "i": "2026-05-29"}, "24": {"f": "29 May", "i": "2026-05-29"}, "25": {"f": "22 May", "i": "2026-05-22"}, "26": {"f": "21 May", "i": "2026-05-21"}, "27": {"f": "21 May", "i": "2026-05-21"}, "28": {"f": "20 May", "i": "2026-05-20"}, "29": {"f": "22 May", "i": "2026-05-22"}, "30": {"f": "22 May", "i": "2026-05-22"}, "31": {"f": "26 May", "i": "2026-05-26"}, "32": {"f": "23 Apr", "i": "2026-04-23"}, "33": {"f": "28 May", "i": "2026-05-28"}, "34": {"f": "28 May", "i": "2026-05-28"}, "35": {"f": "29 May", "i": "2026-05-29"}, "36": {"f": "01 May", "i": "2026-05-01"}, "37": {"f": "04 May", "i": "2026-05-04"}, "38": {"f": "09 May", "i": "2026-05-09"}, "39": {"f": "11 May", "i": "2026-05-11"}, "40": {"f": "13 May", "i": "2026-05-13"}, "41": {"f": "07 Jun", "i": "2026-06-07"}, "42": {"f": "08 Jun", "i": "2026-06-08"}, "43": {"f": "08 Jun", "i": "2026-06-08"}, "44": {"f": "19 May", "i": "2026-05-19"}, "45": {"f": "14 May", "i": "2026-05-14"}, "46": {"f": "09 Jun", "i": "2026-06-09"}}, "8": {"0": {"f": "22 Apr", "i": "2026-04-22"}, "1": {"f": "27 Apr", "i": "2026-04-27"}, "2": {"f": "29 Apr", "i": "2026-04-29"}, "3": {"f": "30 Apr", "i": "2026-04-30"}, "4": {"f": "04 May", "i": "2026-05-04"}, "5": {"f": "09 May", "i": "2026-05-09"}, "6": {"f": "07 May", "i": "2026-05-07"}, "7": {"f": "22 Apr", "i": "2026-04-22"}, "8": {"f": "27 Apr", "i": "2026-04-27"}, "9": {"f": "29 Apr", "i": "2026-04-29"}, "10": {"f": "30 Apr", "i": "2026-04-30"}, "11": {"f": "02 May", "i": "2026-05-02"}, "12": {"f": "04 May", "i": "2026-05-04"}, "13": {"f": "13 May", "i": "2026-05-13"}, "14": {"f": "17 May", "i": "2026-05-17"}, "15": {"f": "16 May", "i": "2026-05-16"}, "16": {"f": "18 May", "i": "2026-05-18"}, "17": {"f": "16 May", "i": "2026-05-16"}, "18": {"f": "18 May", "i": "2026-05-18"}, "19": {"f": "18 May", "i": "2026-05-18"}, "20": {"f": "29 May", "i": "2026-05-29"}, "21": {"f": "29 May", "i": "2026-05-29"}, "22": {"f": "22 May", "i": "2026-05-22"}, "23": {"f": "21 May", "i": "2026-05-21"}, "24": {"f": "21 May", "i": "2026-05-21"}, "25": {"f": "20 May", "i": "2026-05-20"}, "26": {"f": "22 May", "i": "2026-05-22"}, "27": {"f": "22 May", "i": "2026-05-22"}, "28": {"f": "26 May", "i": "2026-05-26"}, "29": {"f": "29 Apr", "i": "2026-04-29"}, "30": {"f": "10 May", "i": "2026-05-10"}, "31": {"f": "06 May", "i": "2026-05-06"}, "32": {"f": "04 May", "i": "2026-05-04"}, "33": {"f": "28 May", "i": "2026-05-28"}, "34": {"f": "28 May", "i": "2026-05-28"}, "35": {"f": "29 May", "i": "2026-05-29"}, "36": {"f": "01 May", "i": "2026-05-01"}, "37": {"f": "04 May", "i": "2026-05-04"}, "38": {"f": "09 May", "i": "2026-05-09"}, "39": {"f": "11 May", "i": "2026-05-11"}, "40": {"f": "13 May", "i": "2026-05-13"}, "41": {"f": "06 Jun", "i": "2026-06-06"}, "42": {"f": "07 Jun", "i": "2026-06-07"}, "43": {"f": "07 Jun", "i": "2026-06-07"}, "44": {"f": "19 May", "i": "2026-05-19"}, "45": {"f": "14 May", "i": "2026-05-14"}, "46": {"f": "08 Jun", "i": "2026-06-08"}}, "9": {"0": {"f": "22 Apr", "i": "2026-04-22"}, "1": {"f": "27 Apr", "i": "2026-04-27"}, "2": {"f": "29 Apr", "i": "2026-04-29"}, "3": {"f": "30 Apr", "i": "2026-04-30"}, "4": {"f": "04 May", "i": "2026-05-04"}, "5": {"f": "09 May", "i": "2026-05-09"}, "6": {"f": "07 May", "i": "2026-05-07"}, "7": {"f": "22 Apr", "i": "2026-04-22"}, "8": {"f": "27 Apr", "i": "2026-04-27"}, "9": {"f": "29 Apr", "i": "2026-04-29"}, "10": {"f": "30 Apr", "i": "2026-04-30"}, "11": {"f": "06 May", "i": "2026-05-06"}, "12": {"f": "02 May", "i": "2026-05-02"}, "13": {"f": "12 May", "i": "2026-05-12"}, "14": {"f": "02 Jun", "i": "2026-06-02"}, "15": {"f": "21 May", "i": "2026-05-21"}, "16": {"f": "18 May", "i": "2026-05-18"}, "17": {"f": "13 May", "i": "2026-05-13"}, "18": {"f": "17 May", "i": "2026-05-17"}, "19": {"f": "16 May", "i": "2026-05-16"}, "20": {"f": "18 May", "i": "2026-05-18"}, "21": {"f": "16 May", "i": "2026-05-16"}, "22": {"f": "18 May", "i": "2026-05-18"}, "23": {"f": "18 May", "i": "2026-05-18"}, "24": {"f": "29 May", "i": "2026-05-29"}, "25": {"f": "29 May", "i": "2026-05-29"}, "26": {"f": "22 May", "i": "2026-05-22"}, "27": {"f": "21 May", "i": "2026-05-21"}, "28": {"f": "28 May", "i": "2026-05-28"}, "29": {"f": "21 May", "i": "2026-05-21"}, "30": {"f": "20 May", "i": "2026-05-20"}, "31": {"f": "22 May", "i": "2026-05-22"}, "32": {"f": "22 May", "i": "2026-05-22"}, "33": {"f": "26 May", "i": "2026-05-26"}, "34": {"f": "23 Apr", "i": "2026-04-23"}, "35": {"f": "28 May", "i": "2026-05-28"}, "36": {"f": "28 May", "i": "2026-05-28"}, "37": {"f": "29 May", "i": "2026-05-29"}, "38": {"f": "01 May", "i": "2026-05-01"}, "39": {"f": "04 May", "i": "2026-05-04"}, "40": {"f": "09 May", "i": "2026-05-09"}, "41": {"f": "11 May", "i": "2026-05-11"}, "42": {"f": "13 May", "i": "2026-05-13"}, "43": {"f": "06 Jun", "i": "2026-06-06"}, "44": {"f": "07 Jun", "i": "2026-06-07"}, "45": {"f": "07 Jun", "i": "2026-06-07"}, "46": {"f": "19 May", "i": "2026-05-19"}, "47": {"f": "14 May", "i": "2026-05-14"}, "48": {"f": "08 Jun", "i": "2026-06-08"}}, "10": {"0": {"f": "22 Apr", "i": "2026-04-22"}, "1": {"f": "27 Apr", "i": "2026-04-27"}, "2": {"f": "29 Apr", "i": "2026-04-29"}, "3": {"f": "30 Apr", "i": "2026-04-30"}, "4": {"f": "04 May", "i": "2026-05-04"}, "5": {"f": "09 May", "i": "2026-05-09"}, "6": {"f": "07 May", "i": "2026-05-07"}, "7": {"f": "22 Apr", "i": "2026-04-22"}, "8": {"f": "27 Apr", "i": "2026-04-27"}, "9": {"f": "29 Apr", "i": "2026-04-29"}, "10": {"f": "06 May", "i": "2026-05-06"}, "11": {"f": "30 Apr", "i": "2026-04-30"}, "12": {"f": "02 May", "i": "2026-05-02"}, "13": {"f": "13 May", "i": "2026-05-13"}, "14": {"f": "17 May", "i": "2026-05-17"}, "15": {"f": "16 May", "i": "2026-05-16"}, "16": {"f": "18 May", "i": "2026-05-18"}, "17": {"f": "16 May", "i": "2026-05-16"}, "18": {"f": "18 May", "i": "2026-05-18"}, "19": {"f": "18 May", "i": "2026-05-18"}, "20": {"f": "29 May", "i": "2026-05-29"}, "21": {"f": "29 May", "i": "2026-05-29"}, "22": {"f": "22 May", "i": "2026-05-22"}, "23": {"f": "21 May", "i": "2026-05-21"}, "24": {"f": "21 May", "i": "2026-05-21"}, "25": {"f": "20 May", "i": "2026-05-20"}, "26": {"f": "22 May", "i": "2026-05-22"}, "27": {"f": "22 May", "i": "2026-05-22"}, "28": {"f": "26 May", "i": "2026-05-26"}, "29": {"f": "23 Apr", "i": "2026-04-23"}, "30": {"f": "28 May", "i": "2026-05-28"}, "31": {"f": "22 May", "i": "2026-05-22"}, "32": {"f": "28 May", "i": "2026-05-28"}, "33": {"f": "29 May", "i": "2026-05-29"}, "34": {"f": "01 May", "i": "2026-05-01"}, "35": {"f": "04 May", "i": "2026-05-04"}, "36": {"f": "09 May", "i": "2026-05-09"}, "37": {"f": "11 May", "i": "2026-05-11"}, "38": {"f": "13 May", "i": "2026-05-13"}, "39": {"f": "06 Jun", "i": "2026-06-06"}, "40": {"f": "07 Jun", "i": "2026-06-07"}, "41": {"f": "07 Jun", "i": "2026-06-07"}, "42": {"f": "19 May", "i": "2026-05-19"}, "43": {"f": "14 May", "i": "2026-05-14"}, "44": {"f": "08 Jun", "i": "2026-06-08"}}, "11": {"0": {"f": "22 Apr", "i": "2026-04-22"}, "1": {"f": "01 May", "i": "2026-05-01"}, "2": {"f": "29 Apr", "i": "2026-04-29"}, "3": {"f": "30 Apr", "i": "2026-04-30"}, "4": {"f": "04 May", "i": "2026-05-04"}, "5": {"f": "09 May", "i": "2026-05-09"}, "6": {"f": "22 Apr", "i": "2026-04-22"}, "7": {"f": "23 Apr", "i": "2026-04-23"}, "8": {"f": "23 Apr", "i": "2026-04-23"}, "9": {"f": "25 Apr", "i": "2026-04-25"}, "10": {"f": "06 May", "i": "2026-05-06"}, "11": {"f": "02 May", "i": "2026-05-02"}, "12": {"f": "12 May", "i": "2026-05-12"}, "13": {"f": "02 Jun", "i": "2026-06-02"}, "14": {"f": "21 May", "i": "2026-05-21"}, "15": {"f": "18 May", "i": "2026-05-18"}, "16": {"f": "13 May", "i": "2026-05-13"}, "17": {"f": "17 May", "i": "2026-05-17"}, "18": {"f": "16 May", "i": "2026-05-16"}, "19": {"f": "18 May", "i": "2026-05-18"}, "20": {"f": "16 May", "i": "2026-05-16"}, "21": {"f": "18 May", "i": "2026-05-18"}, "22": {"f": "18 May", "i": "2026-05-18"}, "23": {"f": "29 May", "i": "2026-05-29"}, "24": {"f": "29 May", "i": "2026-05-29"}, "25": {"f": "22 May", "i": "2026-05-22"}, "26": {"f": "21 May", "i": "2026-05-21"}, "27": {"f": "07 Jun", "i": "2026-06-07"}, "28": {"f": "21 May", "i": "2026-05-21"}, "29": {"f": "20 May", "i": "2026-05-20"}, "30": {"f": "22 May", "i": "2026-05-22"}, "31": {"f": "22 May", "i": "2026-05-22"}, "32": {"f": "26 May", "i": "2026-05-26"}, "33": {"f": "23 Apr", "i": "2026-04-23"}, "34": {"f": "28 May", "i": "2026-05-28"}, "35": {"f": "28 May", "i": "2026-05-28"}, "36": {"f": "29 May", "i": "2026-05-29"}, "37": {"f": "01 May", "i": "2026-05-01"}, "38": {"f": "04 May", "i": "2026-05-04"}, "39": {"f": "09 May", "i": "2026-05-09"}, "40": {"f": "11 May", "i": "2026-05-11"}, "41": {"f": "13 May", "i": "2026-05-13"}, "42": {"f": "06 Jun", "i": "2026-06-06"}, "43": {"f": "07 Jun", "i": "2026-06-07"}, "44": {"f": "07 Jun", "i": "2026-06-07"}, "45": {"f": "19 May", "i": "2026-05-19"}, "46": {"f": "14 May", "i": "2026-05-14"}, "47": {"f": "08 Jun", "i": "2026-06-08"}}, "12": {"0": {"f": "22 Apr", "i": "2026-04-22"}, "1": {"f": "27 Apr", "i": "2026-04-27"}, "2": {"f": "26 Apr", "i": "2026-04-26"}, "3": {"f": "30 Apr", "i": "2026-04-30"}, "4": {"f": "04 May", "i": "2026-05-04"}, "5": {"f": "09 May", "i": "2026-05-09"}, "6": {"f": "07 May", "i": "2026-05-07"}, "7": {"f": "06 May", "i": "2026-05-06"}, "8": {"f": "22 Apr", "i": "2026-04-22"}, "9": {"f": "22 Apr", "i": "2026-04-22"}, "10": {"f": "23 Apr", "i": "2026-04-23"}, "11": {"f": "30 Apr", "i": "2026-04-30"}, "12": {"f": "02 May", "i": "2026-05-02"}, "13": {"f": "13 May", "i": "2026-05-13"}, "14": {"f": "17 May", "i": "2026-05-17"}, "15": {"f": "16 May", "i": "2026-05-16"}, "16": {"f": "18 May", "i": "2026-05-18"}, "17": {"f": "16 May", "i": "2026-05-16"}, "18": {"f": "18 May", "i": "2026-05-18"}, "19": {"f": "18 May", "i": "2026-05-18"}, "20": {"f": "29 May", "i": "2026-05-29"}, "21": {"f": "29 May", "i": "2026-05-29"}, "22": {"f": "22 May", "i": "2026-05-22"}, "23": {"f": "21 May", "i": "2026-05-21"}, "24": {"f": "21 May", "i": "2026-05-21"}, "25": {"f": "20 May", "i": "2026-05-20"}, "26": {"f": "22 May", "i": "2026-05-22"}, "27": {"f": "22 May", "i": "2026-05-22"}, "28": {"f": "26 May", "i": "2026-05-26"}, "29": {"f": "23 Apr", "i": "2026-04-23"}, "30": {"f": "28 May", "i": "2026-05-28"}, "31": {"f": "28 May", "i": "2026-05-28"}, "32": {"f": "29 May", "i": "2026-05-29"}, "33": {"f": "01 May", "i": "2026-05-01"}, "34": {"f": "04 May", "i": "2026-05-04"}, "35": {"f": "09 May", "i": "2026-05-09"}, "36": {"f": "16 May", "i": "2026-05-16"}, "37": {"f": "11 May", "i": "2026-05-11"}, "38": {"f": "13 May", "i": "2026-05-13"}, "39": {"f": "06 Jun", "i": "2026-06-06"}, "40": {"f": "07 Jun", "i": "2026-06-07"}, "41": {"f": "07 Jun", "i": "2026-06-07"}, "42": {"f": "19 May", "i": "2026-05-19"}, "43": {"f": "14 May", "i": "2026-05-14"}, "44": {"f": "08 Jun", "i": "2026-06-08"}}, "13": {"0": {"f": "22 Apr", "i": "2026-04-22"}, "1": {"f": "27 Apr", "i": "2026-04-27"}, "2": {"f": "29 Apr", "i": "2026-04-29"}, "3": {"f": "30 Apr", "i": "2026-04-30"}, "4": {"f": "04 May", "i": "2026-05-04"}, "5": {"f": "09 May", "i": "2026-05-09"}, "6": {"f": "23 May", "i": "2026-05-23"}, "7": {"f": "07 Jun", "i": "2026-06-07"}, "8": {"f": "07 Jun", "i": "2026-06-07"}, "9": {"f": "22 Apr", "i": "2026-04-22"}, "10": {"f": "27 Apr", "i": "2026-04-27"}, "11": {"f": "29 Apr", "i": "2026-04-29"}, "12": {"f": "30 Apr", "i": "2026-04-30"}, "13": {"f": "03 Jun", "i": "2026-06-03"}, "14": {"f": "13 May", "i": "2026-05-13"}, "15": {"f": "09 May", "i": "2026-05-09"}, "16": {"f": "02 Jun", "i": "2026-06-02"}, "17": {"f": "14 May", "i": "2026-05-14"}, "18": {"f": "04 May", "i": "2026-05-04"}, "19": {"f": "23 May", "i": "2026-05-23"}, "20": {"f": "27 May", "i": "2026-05-27"}, "21": {"f": "16 May", "i": "2026-05-16"}, "22": {"f": "18 May", "i": "2026-05-18"}, "23": {"f": "16 May", "i": "2026-05-16"}, "24": {"f": "18 May", "i": "2026-05-18"}, "25": {"f": "18 May", "i": "2026-05-18"}, "26": {"f": "29 May", "i": "2026-05-29"}, "27": {"f": "29 May", "i": "2026-05-29"}, "28": {"f": "22 May", "i": "2026-05-22"}, "29": {"f": "21 May", "i": "2026-05-21"}, "30": {"f": "21 May", "i": "2026-05-21"}, "31": {"f": "20 May", "i": "2026-05-20"}, "32": {"f": "22 May", "i": "2026-05-22"}, "33": {"f": "22 May", "i": "2026-05-22"}, "34": {"f": "26 May", "i": "2026-05-26"}, "35": {"f": "30 Apr", "i": "2026-04-30"}, "36": {"f": "04 May", "i": "2026-05-04"}, "37": {"f": "24 May", "i": "2026-05-24"}, "38": {"f": "27 May", "i": "2026-05-27"}, "39": {"f": "29 May", "i": "2026-05-29"}, "40": {"f": "28 May", "i": "2026-05-28"}, "41": {"f": "28 May", "i": "2026-05-28"}, "42": {"f": "29 May", "i": "2026-05-29"}, "43": {"f": "01 May", "i": "2026-05-01"}, "44": {"f": "09 May", "i": "2026-05-09"}, "45": {"f": "11 May", "i": "2026-05-11"}, "46": {"f": "13 May", "i": "2026-05-13"}, "47": {"f": "06 Jun", "i": "2026-06-06"}, "48": {"f": "07 Jun", "i": "2026-06-07"}, "49": {"f": "07 Jun", "i": "2026-06-07"}, "50": {"f": "19 May", "i": "2026-05-19"}, "51": {"f": "14 May", "i": "2026-05-14"}, "52": {"f": "08 Jun", "i": "2026-06-08"}}};
+const FIREBASE_URL  = "https://tasvan-1-default-rtdb.firebaseio.com";
+const DB_ROOT       = "/tasvan.json";
+const DB_TASKS      = "/tasvan/tasks.json";
+const DB_PHOTOS     = "/tasvan/photos.json";
+const DB_CT         = "/tasvan/customTasks.json";
+
+// ── CLOUDINARY — photo storage ──
+const CLD_CLOUD   = "dalvfimxo";
+const CLD_PRESET  = "tasvan_photos";
+const CLD_UPLOAD  = `https://api.cloudinary.com/v1_1/${CLD_CLOUD}/image/upload`;
+const SYNC_MS      = 10000; // refresh toutes les 10s pour les viewers
+
+// ══════════════════════════════════
+// DONNÉES BILINGUES
+// ══════════════════════════════════
+const BASE = [
+  {n:"Rez-de-chaussée",e:"Ground Floor",t:[
+    {fr:"Enduit lissé",en:"Smooth plaster"},
+    {fr:"Peinture des murs",en:"Wall painting"},
+    {fr:"Pose du plafond",en:"Ceiling installation"},
+    {fr:"Peinture du plafond",en:"Ceiling painting"},
+    {fr:"Îlot de cuisine",en:"Kitchen island"},
+    {fr:"Finition du sol",en:"Floor finishing"},
+    {fr:"Zone en contrebas",en:"Sunken area"}
+  ]},
+  {n:"Premier étage",e:"First Floor",t:[
+    {fr:"Enduit lissé",en:"Smooth plaster"},
+    {fr:"Peinture des murs",en:"Wall painting"},
+    {fr:"Pose du plafond",en:"Ceiling installation"},
+    {fr:"Peinture du plafond",en:"Ceiling painting"},
+    {fr:"Finition du sol",en:"Floor finishing"}
+  ]},
+  {n:"Toit-terrasse",e:"Rooftop",t:[
+    {fr:"Puits de lumière",en:"Skylight"},
+    {fr:"2e imperméabilisation",en:"2nd waterproofing"}
+  ]},
+  {n:"Escaliers",e:"Stairs",t:[
+    {fr:"Finition escaliers",en:"Stair finishing"},
+    {fr:"Pose rampe",en:"Handrail installation"}
+  ]},
+  {n:"Portes & fenêtres alu",e:"Aluminium Doors & Windows",t:[
+    {fr:"Pose cadre aluminium",en:"Aluminium frame installation"},
+    {fr:"Pose vitres et accessoires",en:"Glass & accessories installation"}
+  ]},
+  {n:"Porte en bois",e:"Wooden Door",t:[
+    {fr:"Pose cadre bois",en:"Wooden frame installation"},
+    {fr:"Pose porte",en:"Door installation"},
+    {fr:"Pose accessoires",en:"Accessories installation"}
+  ]},
+  {n:"MEP",e:"MEP",t:[
+    {fr:"Plomberie",en:"Plumbing"},
+    {fr:"Électricité",en:"Electrical"}
+  ]},
+  {n:"Sanitaire",e:"Sanitary",t:[
+    {fr:"Pose toilettes",en:"Toilet installation"},
+    {fr:"Pose lavabo",en:"Washbasin installation"},
+    {fr:"Pose baignoire",en:"Bathtub installation"},
+    {fr:"Pose accessoires (douches, robinets...)",en:"Accessories (showers, taps...)"}
+  ]},
+  {n:"Balcon",e:"Balcony",t:[
+    {fr:"Pose balustrade",en:"Railing installation"}
+  ]},
+  {n:"Intérieur",e:"Interior",t:[
+    {fr:"Pose meubles",en:"Furniture installation"},
+    {fr:"Pose lampes suspendues & LED",en:"Pendant lamps & LED strips"},
+    {fr:"Pose électroménager",en:"Appliance installation"}
+  ]},
+  {n:"Piscine",e:"Pool",t:[
+    {fr:"Pose pierres Sukabumi",en:"Sukabumi stone installation"},
+    {fr:"Pose terrasse piscine",en:"Pool deck installation"}
+  ]},
+  {n:"Paysagisme",e:"Landscaping",t:[
+    {fr:"Bac à plantes",en:"Planter boxes"},
+    {fr:"Plantation",en:"Planting"}
+  ]},
+  {n:"Mur de clôture",e:"Boundary Wall",t:[
+    {fr:"Clôture",en:"Boundary wall"},
+    {fr:"Local de stockage",en:"Storage room"},
+    {fr:"Portail angkul-angkul",en:"Angkul-angkul gate"}
+  ]},
+  {n:"Puits profond",e:"Deep Well",t:[
+    {fr:"Forage",en:"Drilling"},
+    {fr:"Installation hydraulique",en:"Water installation"}
+  ]},
+  {n:"Espace extérieur",e:"Outdoor Area",t:[
+    {fr:"Allée",en:"Pathway"},
+    {fr:"Dalles engazonnées",en:"Grassblock"},
+    {fr:"Pavés",en:"Paving blocks"}
+  ]},
+  {n:"Raccordements",e:"Connections",t:[
+    {fr:"Raccordement électrique (PLN)",en:"Electrical connection (PLN)"},
+    {fr:"Compteur d'eau (PDAM)",en:"Water meter (PDAM)"}
+  ]},
+  {n:"Tests",e:"Testing",t:[
+    {fr:"Test de mise en service",en:"Commissioning test"}
+  ]}
+];
+const SEC_U1 = JSON.parse(JSON.stringify(BASE));
+SEC_U1[0].t = [
+  {fr:"Enduit lissé",en:"Smooth plaster"},
+  {fr:"Peinture des murs",en:"Wall painting"},
+  {fr:"Pose du plafond",en:"Ceiling installation"},
+  {fr:"Peinture du plafond",en:"Ceiling painting"},
+  {fr:"Îlot de cuisine",en:"Kitchen island"},
+  {fr:"Finition du sol (polissage ciment)",en:"Floor finishing (cement polish)"},
+  {fr:"Zone en contrebas",en:"Sunken area"}
+];
+SEC_U1[1].t = [
+  {fr:"Enduit lissé",en:"Smooth plaster"},
+  {fr:"Peinture des murs",en:"Wall painting"},
+  {fr:"Pose du plafond",en:"Ceiling installation"},
+  {fr:"Pose pierre murale",en:"Wall stone installation"},
+  {fr:"Peinture du plafond",en:"Ceiling painting"},
+  {fr:"Finition du sol (polissage ciment)",en:"Floor finishing (cement polish)"}
+];
+const UNITS = Array.from({length:13},(_,i)=>({id:i+1,sections:i===0?SEC_U1:JSON.parse(JSON.stringify(BASE))}));
+
+// ══════════════════════════════════
+// STATE
+// ══════════════════════════════════
+let isAdmin=true, cur=1, shared={tasks:{},lastUpdate:0}, syncTimer=null, lastSync=null;
+
+function tkey(s,i){return s+'||'+i}
+function getPct(uid,s,i){
+  if(!shared.tasks||!shared.tasks[uid])return 0;
+  const v=shared.tasks[uid][tkey(s,i)];
+  if(v===undefined||v===null||v===false)return 0;
+  if(v===true)return 100;
+  return typeof v==='number'?v:0;
+}
+function getDone(uid,s,i){return getPct(uid,s,i)===100;}
+function setPct(uid,s,i,pct){
+  if(!shared.tasks)shared.tasks={};
+  if(!shared.tasks[uid])shared.tasks[uid]={};
+  shared.tasks[uid][tkey(s,i)]=pct;
+  shared.lastUpdate=Date.now();
+}
+function setDone(uid,s,i,v){setPct(uid,s,i,v?100:0);}
+function getPhotos(uid,sn,ti){
+  const k=tkey(sn,ti);
+  return(shared.photos&&shared.photos[uid]&&shared.photos[uid][k])||[];
+}
+function setPhotos(uid,sn,ti,arr){
+  if(!shared.photos)shared.photos={};
+  if(!shared.photos[uid])shared.photos[uid]={};
+  shared.photos[uid][tkey(sn,ti)]=arr;
+  shared.lastUpdate=Date.now();
+}
+function unitStats(uid){
+  let tot=0,sumPct=0,done=0;
+  UNITS.find(u=>u.id===uid).sections.forEach(sec=>sec.t.forEach((_,i)=>{
+    tot++;const p=getPct(uid,sec.n,i);sumPct+=p;if(p===100)done++;
+  }));
+  return{tot,done,pct:tot?Math.round(sumPct/tot):0};
+}
+function globalStats(){
+  let tot=0,sumPct=0,done=0;
+  UNITS.forEach(u=>{
+    UNITS.find(x=>x.id===u.id).sections.forEach(sec=>sec.t.forEach((_,i)=>{
+      tot++;sumPct+=getPct(u.id,sec.n,i);if(getDone(u.id,sec.n,i))done++;
+    }));
+  });
+  return{tot,done,pct:tot?Math.round(sumPct/tot):0};
+}
+
+// ══════════════════════════════════
+// FIREBASE SYNC
+// ══════════════════════════════════
+const LS='tasvan_local_v4';
+
+async function fbSave(){
+  setSyncStatus('syncing');
+  // 1. Always save to localStorage first (instant backup)
+  try{localStorage.setItem(LS,JSON.stringify(shared));}catch(e){}
+  shared.lastUpdate=Date.now();
+
+  // 2. Save tasks + customTasks SEPARATELY from photos
+  //    Tasks are small (<50KB) — always save first
+  const tasksPayload={
+    tasks: shared.tasks||{},
+    customTasks: shared.customTasks||{},
+    photos: shared.photos||{},
+    lastUpdate: shared.lastUpdate
+  };
+
+  // Save to root /tasvan.json (all data together, backward compatible)
+  let tasksSaved=false;
+  for(let i=0;i<3;i++){
+    try{
+      const r=await fetch(FIREBASE_URL+DB_ROOT,{
+        method:'PUT',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(tasksPayload)
+      });
+      if(r.ok){tasksSaved=true;break;}
+    }catch(e){}
+    if(i<2)await new Promise(r=>setTimeout(r,800));
+  }
+
+  // Photos URLs are included in root save above
+
+  if(tasksSaved){lastSync=new Date();setSyncStatus('ok');}
+  else{setSyncStatus('error');}
+}
+
+async function fbLoad(){
+  setSyncStatus('syncing');
+  // 1. Load localStorage immediately (no network wait)
+  try{
+    const l=localStorage.getItem(LS);
+    if(l){const p=JSON.parse(l);if(p&&p.tasks)shared=p;}
+  }catch(e){}
+
+  // 2. Try loading from Firebase root /tasvan.json first
+  let fbLoaded=false;
+  try{
+    const r=await fetch(FIREBASE_URL+DB_ROOT+'?t='+Date.now());
+    if(r.ok){
+      const d=await r.json();
+      if(d){
+        // Merge Firebase data if newer
+        if(!shared.lastUpdate||!d.lastUpdate||d.lastUpdate>=shared.lastUpdate){
+          if(d.tasks) shared.tasks=d.tasks;
+          if(d.customTasks){
+            shared.customTasks=d.customTasks;
+            // Clean corrupt entries
+            Object.keys(shared.customTasks).forEach(uid=>{
+              const arr=shared.customTasks[uid];
+              shared.customTasks[uid]=Array.isArray(arr)?
+                arr.filter(t=>t&&typeof t==='object'&&t.text):[];
+            });
+          }
+          if(d.photos) shared.photos=d.photos;
+          if(d.lastUpdate) shared.lastUpdate=d.lastUpdate;
+        }
+        fbLoaded=true;
+      }
+    }
+  }catch(e){}
+
+  // 3. If root failed, try split paths
+  if(!fbLoaded){
+    try{
+      const r=await fetch(FIREBASE_URL+DB_TASKS+'?t='+Date.now());
+      if(r.ok){const d=await r.json();if(d&&d.tasks){shared.tasks=d.tasks;if(d.customTasks)shared.customTasks=d.customTasks;}}
+    }catch(e){}
+    try{
+      const r=await fetch(FIREBASE_URL+DB_PHOTOS+'?t='+Date.now());
+      if(r.ok){const d=await r.json();if(d)shared.photos=d;}
+    }catch(e){}
+  }
+
+  // 4. Save merged result to localStorage
+  try{localStorage.setItem(LS,JSON.stringify(shared));}catch(e){}
+  lastSync=new Date();setSyncStatus('ok');
+}
+
+function setSyncStatus(s){
+  if(s==='error'){
+    ['list','global'].forEach(id=>{
+      const el=document.getElementById('sync-'+id);
+      if(el)el.textContent='⚠ Not saved — check connection';
+    });
+    return;
+  }
+  ['list','global'].forEach(id=>{
+    const bar=document.getElementById('sbar-'+id);
+    const txt=document.getElementById('stxt-'+id);
+    if(!bar)return;
+    bar.className='sync-bar '+s;
+    const dot=bar.querySelector('.sync-dot');
+    const t=lastSync?lastSync.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
+    if(s==='syncing'){dot.className='sync-dot pulse';txt.textContent='Syncing...';}
+    else if(s==='ok'){dot.className='sync-dot';txt.textContent='Synced'+(t?' · '+t:'');}
+    else{dot.className='sync-dot';txt.textContent='Offline';}
+  });
+}
+
+// ══════════════════════════════════
+// AUTH
+// ══════════════════════════════════
+function tryAdmin(){
+  if(document.getElementById('pwd').value===ADMIN_CODE){isAdmin=true;enterApp();}
+  else{
+    document.getElementById('lerr').textContent='Wrong code';
+    document.getElementById('pwd').value='';
+    setTimeout(()=>document.getElementById('lerr').textContent='',2000);
+  }
+}
+function enterViewer(){isAdmin=false;enterApp();}
+
+async function enterApp(){
+  await fbLoad();
+  document.getElementById('scr-login').classList.remove('active');
+  document.getElementById('scr-list').classList.add('active');
+  renderList();
+  if(!isAdmin){
+    syncTimer=setInterval(async()=>{
+      await fbLoad();
+      renderList();
+      if(document.getElementById('scr-global').classList.contains('active'))renderGlobal();
+    },SYNC_MS);
+  }
+}
+
+// ══════════════════════════════════
+// RENDER LIST
+// ══════════════════════════════════
+function renderList(){
+  const u=UNITS.find(x=>x.id===cur);
+  const s=unitStats(cur);
+  document.getElementById('utitle').textContent='Unit '+cur+' / Unité '+cur;
+  document.getElementById('usub').textContent=s.done+'/'+s.tot+' done (100%) · '+s.pct+'% avg';
+  document.getElementById('upct').textContent=s.pct+'%';
+  const bar=document.getElementById('ubar');
+  bar.style.width=s.pct+'%';bar.className='prog-fill'+(s.pct===100?' done':'');
+  document.getElementById('tabs').innerHTML=UNITS.map(uu=>{
+    const ss=unitStats(uu.id);
+    return`<button class="tab-pill${uu.id===cur?' active':''}${ss.pct===100?' done':''}" onclick="selUnit(${uu.id})">U${uu.id}</button>`;
+  }).join('');
+
+  const vm='';
+  let h='';
+  let _gti=0;
+  const _today=new Date().toISOString().slice(0,10);
+  const _uDates=DATES[String(cur)]||{};
+  u.sections.forEach(sec=>{
+    h+=`<div class="sec-hdr">${sec.e||sec.n} <span style="color:var(--text3);font-weight:400;text-transform:none;font-size:10px;letter-spacing:0">/ ${sec.n}</span></div>`;
+    sec.t.forEach((task,ti)=>{
+      const _pct=getPct(cur,sec.n,ti);
+      const _nPh=getPhotos(cur,sec.n,ti).length;
+      const _col=_pct===100?'var(--green)':_pct>=50?'var(--amber)':_pct>0?'rgba(56,139,253,.8)':'var(--text3)';
+      const _dd=_uDates[String(_gti)]||null;
+      const _late=_dd&&_pct<100&&_dd.i<_today;
+      const _dlHtml=_dd?(_late?`<div class="task-deadline late">${_dd.f}<span class="late-tag">Late</span></div>`:`<div class="task-deadline">${_dd.f}</div>`):'';
+      _gti++;
+      const sn=sec.n.replace(/'/g,"\'");
+      h+=`<div class="task-row${_pct===100?' done':''}${vm}"${isAdmin?` onclick="tap(${cur},'${sn}',${ti},this)"`:''}>        <div class="check-ring">          <svg class="ck" width="16" height="16" viewBox="0 0 16 16" fill="none">            <path d="M3 8.5L6.5 12L13 5" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>          </svg>        </div>        <div class="task-texts">          <span class="task-en-main">${task.en}</span>          <span class="task-fr-sub">${task.fr}</span>        </div>        <div style="display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0;gap:2px">          <div class="pct-mini" style="color:${_col}">${_pct}%</div>          <div class="pct-mini-bar"><div class="pct-mini-fill" style="width:${_pct}%;background:${_col}"></div></div>          ${_nPh>0?`<div style="font-size:9px;color:var(--blue);font-weight:700">📷${_nPh}</div>`:''}        </div>        ${_dlHtml}      </div>`;
+    });
+  });
+  h+='<div class="bspace"></div>';
+  // Build CT section HTML and prepend it
+  const ctHtml=buildCTHtml(cur);
+  document.getElementById('task-list').innerHTML=ctHtml+h;
+}
+
+function selUnit(id){cur=id;renderList();document.getElementById('task-list').scrollTop=0;}
+
+function tap(uid,sn,ti,el){
+  // Close any open selector
+  document.querySelectorAll('.task-pct-wrap').forEach(e=>e.remove());
+  const curPct=getPct(uid,sn,ti);
+  const colFor=p=>p===100?'var(--green)':p>=50?'var(--amber)':p>0?'rgba(56,139,253,.8)':'var(--text3)';
+  const steps=[0,10,20,30,40,50,60,70,80,90,100];
+  const wrap=document.createElement('div');
+  wrap.className='task-pct-wrap';
+  const u=UNITS.find(x=>x.id===uid);
+  let task=null;
+  u.sections.forEach(sec=>{if(sec.n===sn||sec.n.replace(/'/g,"\'")==sn)sec.t.forEach((t,i)=>{if(i===ti)task=t;});});
+  wrap.innerHTML=`
+    <div class="task-pct-header">
+      <div class="task-pct-name">${task?task.en:''}</div>
+      <div class="task-pct-val" id="pv-${uid}-${ti}" style="color:${colFor(curPct)}">${curPct}%</div>
+    </div>
+    <div class="pct-bar-track"><div class="pct-bar-fill" id="pb-${uid}-${ti}" style="width:${curPct}%;background:${colFor(curPct)}"></div></div>
+    <div class="pct-steps">
+      ${steps.map(p=>`<button class="pct-step${p===curPct?' active-step':''}"
+        style="${p===curPct?'background:'+colFor(p)+';border-color:'+colFor(p)+';color:#fff;':''}"
+        onclick="selPct(${uid},'${sn}',${ti},${p},this)">${p===100?'✓':p}</button>`).join('')}
+    </div>
+    ${buildPhotosBlock(uid,sn,ti)}
+  `;
+  el.insertAdjacentElement('afterend',wrap);
+  wrap.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+async function selPct(uid,sn,ti,pct,btn){
+  setPct(uid,sn,ti,pct);
+  const colFor=p=>p===100?'var(--green)':p>=50?'var(--amber)':p>0?'rgba(56,139,253,.8)':'var(--text3)';
+  const disp=document.getElementById('pv-'+uid+'-'+ti);
+  const bar=document.getElementById('pb-'+uid+'-'+ti);
+  if(disp){disp.textContent=pct+'%';disp.style.color=colFor(pct);}
+  if(bar){bar.style.width=pct+'%';bar.style.background=colFor(pct);}
+  btn.closest('.pct-steps').querySelectorAll('.pct-step').forEach(b=>{
+    const bv=b.textContent==='✓'?100:parseInt(b.textContent);
+    b.classList.toggle('active-step',bv===pct);
+    b.style.background=bv===pct?colFor(pct):'';
+    b.style.borderColor=bv===pct?colFor(pct):'';
+    b.style.color=bv===pct?'#fff':'';
+  });
+  // Update row
+  const s=unitStats(uid);
+  document.getElementById('usub').textContent=s.done+'/'+s.tot+' done (100%) · '+s.pct+'% avg';
+  document.getElementById('upct').textContent=s.pct+'%';
+  const ubar=document.getElementById('ubar');
+  ubar.style.width=s.pct+'%';ubar.className='prog-fill'+(s.pct===100?' done':'');
+  document.querySelectorAll('.tab-pill').forEach((t,i)=>{
+    const ss=unitStats(UNITS[i].id);
+    t.className='tab-pill'+(UNITS[i].id===cur?' active':'')+(ss.pct===100?' done':'');
+  });
+  // Save immediately — critical
+  await fbSave();
+  // Visual confirmation
+  const wrap=btn.closest('.task-pct-wrap');
+  if(wrap){
+    const conf=document.createElement('div');
+    conf.style.cssText='font-size:11px;color:var(--green);font-weight:700;padding:4px 0;text-align:center';
+    conf.textContent='✅ Saved';
+    wrap.appendChild(conf);
+    setTimeout(()=>conf.remove(),1500);
+  }
+}
+
+// ══════════════════════════════════
+// GLOBAL
+// ══════════════════════════════════
+function openGlobal(){renderGlobal();document.getElementById('scr-list').classList.add('behind');document.getElementById('scr-global').classList.add('active');}
+function closeGlobal(){document.getElementById('scr-list').classList.remove('behind');document.getElementById('scr-global').classList.remove('active');}
+
+function renderGlobal(){
+  const gs=globalStats();
+  const du=UNITS.filter(u=>unitStats(u.id).pct===100).length;
+  let h=`<div class="hero">
+    <div class="hero-pct">${gs.pct}<sup>%</sup></div>
+    <div class="hero-sub">${gs.done} tasks done out of ${gs.tot}</div>
+    <div class="hero-bar"><div class="prog-track"><div class="prog-fill${gs.pct===100?' done':''}" style="width:${gs.pct}%"></div></div></div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-c"><div class="stat-n">${du}</div><div class="stat-l">Complete units / Unités</div></div>
+    <div class="stat-c"><div class="stat-n">${13-du}</div><div class="stat-l">In progress / En cours</div></div>
+    <div class="stat-c"><div class="stat-n">${gs.done}</div><div class="stat-l">Done / Faites</div></div>
+    <div class="stat-c"><div class="stat-n">${gs.tot-gs.done}</div><div class="stat-l">Remaining / Restantes</div></div>
+  </div>
+  <div class="chart-c">
+    <div class="chart-h">Progress per unit / Avancement</div>
+    <canvas id="cv" height="180"></canvas>
+  </div>
+  <div class="unit-sec-title">Per unit / Détail</div>`;
+  UNITS.forEach(u=>{
+    const s=unitStats(u.id);
+    const col=s.pct===100?'var(--green)':s.pct>0?'var(--amber)':'var(--text3)';
+    const ic=s.pct===100?'unit-ico d':s.pct>0?'unit-ico p':'unit-ico';
+    h+=`<div class="unit-row" onclick="goUnit(${u.id})">
+      <div class="${ic}">U${u.id}</div>
+      <div class="unit-inf">
+        <div class="unit-inf-n">Unit ${u.id} / Unité ${u.id}</div>
+        <div class="unit-inf-s">${s.done}/${s.tot} — ${s.pct}%</div>
+        <div class="unit-mini"><div class="unit-mini-f" style="width:${s.pct}%;background:${col}"></div></div>
+      </div>
+      <div class="chev">›</div>
+    </div>`;
+  });
+  const lc=countAllLate();
+  h+=`<button class="late-btn" onclick="openLate()">🔴 Late tasks / Tâches en retard<span class="late-count-badge">${lc}</span></button>`;
+  h+=`<button class="report-btn" onclick="openReport()">📋 Weekly Report / Rapport semaine</button>`;
+  h+=`<button class="reset-btn" onclick="confirmReset()">Reset all / Réinitialiser</button>`;
+  h+='<div class="bspace"></div>';
+  document.getElementById('gcontent').innerHTML=h;
+  requestAnimationFrame(drawChart);
+}
+
+function goUnit(id){cur=id;closeGlobal();renderList();document.getElementById('task-list').scrollTop=0;}
+
+async function confirmReset(){
+  if(confirm('Reset everything? / Tout remettre à zéro?')){
+    shared={tasks:{},lastUpdate:Date.now()};
+    await fbSave();renderGlobal();renderList();
+  }
+}
+
+// ══════════════════════════════════
+// CHART
+// ══════════════════════════════════
+function drawChart(){
+  const canvas=document.getElementById('cv');if(!canvas)return;
+  const dpr=window.devicePixelRatio||1,W=canvas.parentElement.clientWidth-32,H=180;
+  canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px';
+  const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+  const pad={top:10,right:10,bottom:28,left:34},cw=W-pad.left-pad.right,ch=H-pad.top-pad.bottom;
+  const data=UNITS.map(u=>unitStats(u.id).pct),n=data.length;
+  [0,25,50,75,100].forEach(v=>{
+    const y=pad.top+ch-(v/100)*ch;
+    ctx.beginPath();ctx.moveTo(pad.left,y);ctx.lineTo(pad.left+cw,y);
+    ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.28)';ctx.font='10px sans-serif';ctx.textAlign='right';
+    ctx.fillText(v+'%',pad.left-5,y+4);
+  });
+  ctx.fillStyle='rgba(255,255,255,0.3)';ctx.font='10px sans-serif';ctx.textAlign='center';
+  UNITS.forEach((u,i)=>{if(i%2!==0&&i!==n-1)return;ctx.fillText('U'+u.id,pad.left+(i/(n-1))*cw,H-pad.bottom+14);});
+  const pts=data.map((v,i)=>({x:pad.left+(i/(n-1))*cw,y:pad.top+ch-(v/100)*ch}));
+  const g=ctx.createLinearGradient(0,pad.top,0,pad.top+ch);
+  g.addColorStop(0,'rgba(56,139,253,0.3)');g.addColorStop(1,'rgba(56,139,253,0)');
+  ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
+  for(let i=1;i<n;i++){const cx=(pts[i-1].x+pts[i].x)/2;ctx.bezierCurveTo(cx,pts[i-1].y,cx,pts[i].y,pts[i].x,pts[i].y);}
+  ctx.lineTo(pts[n-1].x,pad.top+ch);ctx.lineTo(pts[0].x,pad.top+ch);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+  ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
+  for(let i=1;i<n;i++){const cx=(pts[i-1].x+pts[i].x)/2;ctx.bezierCurveTo(cx,pts[i-1].y,cx,pts[i].y,pts[i].x,pts[i].y);}
+  ctx.strokeStyle='#388bfd';ctx.lineWidth=2.5;ctx.stroke();
+  pts.forEach((p,i)=>{
+    ctx.beginPath();ctx.arc(p.x,p.y,4.5,0,Math.PI*2);
+    ctx.fillStyle=data[i]===100?'#3fb950':'#388bfd';ctx.fill();
+    ctx.strokeStyle='#0d1117';ctx.lineWidth=2;ctx.stroke();
+  });
+}
+
+
+// ════════════════════════════════════════════
+// PHOTOS PAR TÂCHE
+// ════════════════════════════════════════════
+// ── Upload photo to Cloudinary, returns URL ──
+async function uploadToCloudinary(file){
+  // 1. Compress image before upload (max 1000px, quality 0.75)
+  const compressedBlob = await compressImage(file, 1000, 0.75);
+  // 2. Upload compressed blob to Cloudinary
+  const fd = new FormData();
+  fd.append('file', compressedBlob, 'photo.jpg');
+  fd.append('upload_preset', CLD_PRESET);
+  fd.append('folder', 'tasvan');
+  const r = await fetch(CLD_UPLOAD, {method:'POST', body:fd});
+  if(!r.ok) throw new Error('Upload failed: ' + r.status);
+  const d = await r.json();
+  if(d.error) throw new Error(d.error.message);
+  return d.secure_url.replace('/upload/', '/upload/q_auto,f_auto,w_800/');
+}
+
+function compressImage(file, maxW, quality){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = e => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const scale = Math.min(1, maxW / img.width);
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        canvas.toBlob(blob => {
+          if(blob) resolve(blob);
+          else reject(new Error('Canvas toBlob failed'));
+        }, 'image/jpeg', quality);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// Keep resizeImg for preview only (not for storage)
+function resizeImg(dataUrl,maxW,q,cb){
+  const img=new Image();img.onload=function(){
+    const sc=Math.min(1,maxW/img.width),w=Math.round(img.width*sc),h=Math.round(img.height*sc);
+    const c=document.createElement('canvas');c.width=w;c.height=h;
+    c.getContext('2d').drawImage(img,0,0,w,h);
+    cb(c.toDataURL('image/jpeg',q));
+  };img.src=dataUrl;
+}
+
+function buildPhotosBlock(uid,sn,ti){
+  const photos=getPhotos(uid,sn,ti);
+  const snEsc=sn.replace(/'/g,"\'");
+  const idPfx='tphb-'+uid+'-'+ti;
+  let grid=photos.map((p,i)=>`
+    <div class="task-photo-thumb" data-u="${uid}" data-s="${snEsc}" data-t="${ti}" data-i="${i}"
+      onclick="openPV(this.dataset.u,this.dataset.s,parseInt(this.dataset.t),parseInt(this.dataset.i),'task')">
+      <img src="${p}" loading="lazy">
+      <button class="task-photo-del" data-u="${uid}" data-s="${snEsc}" data-t="${ti}" data-i="${i}"
+        onclick="event.stopPropagation();delTaskPhoto(this.dataset.u,this.dataset.s,parseInt(this.dataset.t),parseInt(this.dataset.i))">✕</button>
+    </div>`).join('');
+  grid+=`<div class="task-photo-add" data-u="${uid}" data-s="${snEsc}" data-t="${ti}"
+    onclick="triggerTaskPhoto(this.dataset.u,this.dataset.s,parseInt(this.dataset.t))">
+    <div class="task-photo-add-ico">📷</div>
+    <div class="task-photo-add-lbl">Add<br>photo</div>
+  </div>`;
+  return `<div class="task-photos-section" id="${idPfx}">
+    <div class="task-photos-label">
+      📷 Photos (${photos.length})
+      ${photos.length?`<span class="task-photo-count">${photos.length}</span>`:''}
+    </div>
+    <div class="task-photos-grid">${grid}</div>
+  </div>`;
+}
+
+let _tphCtx=null;
+function triggerTaskPhoto(uid,sn,ti){
+  _tphCtx={uid,sn,ti};
+  const inp=document.getElementById('taskPhotoInput');
+  inp.value='';
+  inp.onchange=async function(){
+    const files=Array.from(this.files);
+    this.value='';
+    if(!files.length)return;
+    // Show uploading indicator
+    const bl=document.getElementById('tphb-'+uid+'-'+ti);
+    if(bl){
+      const ind=document.createElement('div');
+      ind.id='upload-ind-'+uid+'-'+ti;
+      ind.style.cssText='padding:6px 0;font-size:11px;color:var(--amber);font-weight:600';
+      ind.textContent='⬆ Uploading '+files.length+' photo(s)...';
+      bl.appendChild(ind);
+    }
+    let uploaded=0;
+    for(const file of files){
+      try{
+        const url=await uploadToCloudinary(file);
+        const arr=getPhotos(uid,sn,ti);
+        arr.push(url);
+        setPhotos(uid,sn,ti,arr);
+        await fbSave();
+        uploaded++;
+        // Update indicator
+        const ind=document.getElementById('upload-ind-'+uid+'-'+ti);
+        if(ind)ind.textContent='⬆ '+uploaded+'/'+files.length+' uploaded...';
+      }catch(e){
+        showToast('⚠ Upload failed — check connection');
+      }
+    }
+    // Refresh UI
+    const bl2=document.getElementById('tphb-'+uid+'-'+ti);
+    if(bl2)bl2.outerHTML=buildPhotosBlock(uid,sn,ti);
+    showToast('✅ '+uploaded+' photo(s) saved!');
+  };
+  inp.click();
+}
+
+async function delTaskPhoto(uid,sn,ti,idx){
+  const arr=getPhotos(uid,sn,ti);arr.splice(idx,1);
+  setPhotos(uid,sn,ti,arr);await fbSave();
+  const bl=document.getElementById('tphb-'+uid+'-'+ti);
+  if(bl)bl.outerHTML=buildPhotosBlock(uid,sn,ti);
+}
+
+// ════════════════════════════════════════════
+// PHOTO VIEWER (shared)
+// ════════════════════════════════════════════
+let _pvCtx=null,_pvIdx=0,_pvMode='task';
+function openPV(uid,sn,ti,idx,mode){
+  _pvCtx={uid,sn,ti:parseInt(ti)};_pvIdx=idx;_pvMode=mode||'task';
+  renderPV();
+  document.getElementById('photoViewer').classList.add('open');
+}
+function closePV(){document.getElementById('photoViewer').classList.remove('open');_pvCtx=null;}
+function renderPV(){
+  if(!_pvCtx)return;
+  let photos=[];
+  if(_pvMode==='ct'){
+    const tasks=getCT(_pvCtx.uid);
+    photos=(tasks[_pvCtx.ti]&&tasks[_pvCtx.ti].photos)||[];
+  } else {
+    photos=getPhotos(_pvCtx.uid,_pvCtx.sn,_pvCtx.ti);
+  }
+  if(!photos.length){closePV();return;}
+  _pvIdx=Math.max(0,Math.min(_pvIdx,photos.length-1));
+  document.getElementById('pvImg').src=photos[_pvIdx];
+  document.getElementById('pvTitle').textContent='Photo '+(_pvIdx+1)+' / '+photos.length;
+  document.getElementById('pvDots').innerHTML=photos.map((_,i)=>`<div class="pv-dot${i===_pvIdx?' active':''}"></div>`).join('');
+  document.getElementById('pvDelBtn').style.display='flex';
+}
+function navPV(dir){
+  if(!_pvCtx)return;
+  let photos=_pvMode==='ct'?(getCT(_pvCtx.uid)[_pvCtx.ti]&&getCT(_pvCtx.uid)[_pvCtx.ti].photos||[]):getPhotos(_pvCtx.uid,_pvCtx.sn,_pvCtx.ti);
+  _pvIdx=(_pvIdx+dir+photos.length)%photos.length;renderPV();
+}
+async function deletePVPhoto(){
+  if(!_pvCtx)return;
+  if(!confirm('Delete this photo?'))return;
+  if(_pvMode==='ct'){
+    const tasks=getCT(_pvCtx.uid);
+    if(tasks[_pvCtx.ti]){tasks[_pvCtx.ti].photos.splice(_pvIdx,1);setCT(_pvCtx.uid,tasks);await fbSave();renderCT(_pvCtx.uid);}
+    const photos=(tasks[_pvCtx.ti]&&tasks[_pvCtx.ti].photos)||[];
+    if(!photos.length){closePV();return;}
+  } else {
+    const arr=getPhotos(_pvCtx.uid,_pvCtx.sn,_pvCtx.ti);arr.splice(_pvIdx,1);
+    setPhotos(_pvCtx.uid,_pvCtx.sn,_pvCtx.ti,arr);await fbSave();
+    const bl=document.getElementById('tphb-'+_pvCtx.uid+'-'+_pvCtx.ti);
+    if(bl)bl.outerHTML=buildPhotosBlock(_pvCtx.uid,_pvCtx.sn,_pvCtx.ti);
+  }
+  _pvIdx=Math.max(0,_pvIdx-1);renderPV();
+}
+
+// ════════════════════════════════════════════
+// LATE TASKS
+// ════════════════════════════════════════════
+function countAllLate(){
+  const today=new Date().toISOString().slice(0,10);
+  let n=0;
+  UNITS.forEach(u=>{
+    const d=DATES[String(u.id)]||{};let g=0;
+    u.sections.forEach(sec=>sec.t.forEach((_,ti)=>{
+      if(d[String(g)]&&getPct(u.id,sec.n,ti)<100&&d[String(g)].i<today)n++;
+      g++;
+    }));
+  });
+  return n;
+}
+function openLate(){renderLate();document.getElementById('scr-global').classList.add('behind');document.getElementById('scr-late').classList.add('active');}
+function closeLate(){document.getElementById('scr-global').classList.remove('behind');document.getElementById('scr-late').classList.remove('active');}
+function renderLate(){
+  const today=new Date().toISOString().slice(0,10);
+  let tot=0,html='';
+  html+=`<div class="late-summary-bar"><div class="lsb-lbl">Total late tasks</div><div class="lsb-val">${countAllLate()}</div></div>
+  <div style="padding:2px 16px 10px;font-size:11px;color:var(--text3)">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})}</div>`;
+  UNITS.forEach(u=>{
+    const d=DATES[String(u.id)]||{};const lt=[];let g=0;
+    u.sections.forEach(sec=>sec.t.forEach((task,ti)=>{
+      const dd=d[String(g)]||null,pct=getPct(u.id,sec.n,ti);
+      if(dd&&pct<100&&dd.i<today){
+        const days=Math.round((new Date(today)-new Date(dd.i))/(1000*60*60*24));
+        lt.push({en:task.en,fr:task.fr,sec:sec.e||sec.n,dl:dd.f,days,pct});
+      }g++;
+    }));
+    if(!lt.length)return;tot+=lt.length;
+    lt.sort((a,b)=>b.days-a.days);
+    html+=`<div class="late-unit-blk"><div class="late-unit-hdr"><div class="late-unit-name">Unit ${u.id} / Unité ${u.id}</div><div class="late-unit-cnt">${lt.length} late</div></div>`;
+    lt.forEach(t=>{
+      const urg=t.days>14?'🔴':t.days>7?'🟠':'🟡';
+      html+=`<div class="late-task-row"><div class="late-ico">${urg}</div><div class="late-task-body">
+        <div class="late-task-en">${t.en}</div>
+        <div class="late-task-fr">${t.fr}</div>
+        <div class="late-task-dl">⏰ Deadline: ${t.dl} · <strong>+${t.days}d late</strong></div>
+        <div class="late-task-pct">Progress: ${t.pct}%</div>
+        <div class="late-task-sec">${t.sec}</div>
+      </div></div>`;
+    });
+    html+=`</div>`;
+  });
+  if(!tot)html+=`<div style="padding:32px;text-align:center;font-size:14px;font-weight:600;color:var(--green)">✅ No late tasks!</div>`;
+  html+=`<button class="late-export-btn" onclick="exportLate()">⬇ Export list</button><div class="bspace"></div>`;
+  document.getElementById('late-content').innerHTML=html;
+}
+function exportLate(){
+  const today=new Date().toISOString().slice(0,10);
+  const dateStr=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  let txt=`TASVAN — LATE TASKS REPORT\nGenerated: ${dateStr}\n${'='.repeat(50)}\nTOTAL LATE: ${countAllLate()} tasks\n\n`;
+  UNITS.forEach(u=>{
+    const d=DATES[String(u.id)]||{};const lt=[];let g=0;
+    u.sections.forEach(sec=>sec.t.forEach((task,ti)=>{
+      const dd=d[String(g)]||null,pct=getPct(u.id,sec.n,ti);
+      if(dd&&pct<100&&dd.i<today){
+        const days=Math.round((new Date(today)-new Date(dd.i))/(1000*60*60*24));
+        lt.push({en:task.en,sec:sec.e||sec.n,dl:dd.f,days,pct});
+      }g++;
+    }));
+    if(!lt.length)return;
+    lt.sort((a,b)=>b.days-a.days);
+    txt+=`UNIT ${u.id} — ${lt.length} late task(s)\n`;
+    lt.forEach(t=>{
+      const urg=t.days>14?'[CRITICAL]':t.days>7?'[HIGH]':'[MEDIUM]';
+      txt+=`  ${urg} +${t.days}d · ${t.pct}% done · ${t.en}\n`;
+      txt+=`       Section: ${t.sec} · Deadline: ${t.dl}\n`;
+    });txt+=`\n`;
+  });
+  doCopy(txt,'Late tasks list copied!');
+}
+
+// ════════════════════════════════════════════
+// WEEKLY REPORT
+// ════════════════════════════════════════════
+function openReport(){renderReport();document.getElementById('scr-global').classList.add('behind');document.getElementById('scr-report').classList.add('active');}
+function closeReport(){document.getElementById('scr-global').classList.remove('behind');document.getElementById('scr-report').classList.remove('active');}
+function renderReport(){
+  const gs=globalStats();
+  const dateStr=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  let html=`<div class="rpt-hdr">
+    <div class="rpt-title">Weekly Report <span style="font-size:12px;font-weight:400;color:var(--text2)">/ Rapport semaine</span></div>
+    <div class="rpt-week">${dateStr}</div>
+  </div>
+  <div class="rpt-summary">
+    <div class="rpt-sum-row"><span class="rpt-sum-lbl">Overall progress</span><span class="rpt-sum-val" style="color:var(--blue)">${gs.pct}%</span></div>
+    <div class="rpt-sum-row" style="margin:0"><span class="rpt-sum-lbl">Tasks at 100%</span><span class="rpt-sum-val" style="color:var(--green)">${gs.done} / ${gs.tot}</span></div>
+  </div>
+  <div style="padding:2px 16px 10px;font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.08em;text-transform:uppercase">Per unit detail</div>`;
+  UNITS.forEach(u=>{
+    const s=unitStats(u.id);
+    const ip=[];
+    u.sections.forEach(sec=>sec.t.forEach((task,ti)=>{
+      const p=getPct(u.id,sec.n,ti);
+      if(p>0)ip.push({en:task.en,fr:task.fr,sec:sec.e||sec.n,pct:p});
+    }));
+    const pc=s.pct===100?'':s.pct>0?' partial':' zero';
+    html+=`<div class="rpt-unit"><div class="rpt-unit-hdr">
+      <div class="rpt-unit-name">Unit ${u.id} / Unité ${u.id}</div>
+      <div class="rpt-unit-pct${pc}">${s.done}/${s.tot} · ${s.pct}%</div>
+    </div>`;
+    if(!ip.length){html+=`<div class="rpt-empty">No tasks started yet</div>`;}
+    else ip.forEach(t=>{
+      const tick=t.pct===100?'✅':t.pct>=50?'🔶':'🔹';
+      const col=t.pct===100?'var(--green)':t.pct>=50?'var(--amber)':'rgba(56,139,253,.8)';
+      html+=`<div class="rpt-task"><span class="rpt-tick">${tick}</span><div class="rpt-task-texts">
+        <div class="rpt-task-en">${t.en}</div><div class="rpt-task-fr">${t.fr}</div>
+        <div class="rpt-task-pct" style="color:${col}">${t.pct}%</div>
+        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.04em">${t.sec}</div>
+      </div></div>`;
+    });
+    html+=`</div>`;
+  });
+  html+=`<button class="rpt-export-btn" onclick="exportReport()">⬇ Export report</button><div class="bspace"></div>`;
+  document.getElementById('rpt-content').innerHTML=html;
+}
+function exportReport(){
+  const gs=globalStats();
+  const dateStr=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  let txt=`TASVAN — WEEKLY PROGRESS REPORT\nGenerated: ${dateStr}\n${'='.repeat(50)}\nOVERALL: ${gs.pct}% — ${gs.done}/${gs.tot} tasks at 100%\n${'='.repeat(50)}\n\n`;
+  UNITS.forEach(u=>{
+    const s=unitStats(u.id);const ip=[];
+    u.sections.forEach(sec=>sec.t.forEach((task,ti)=>{
+      const p=getPct(u.id,sec.n,ti);
+      if(p>0)ip.push({en:task.en,sec:sec.e||sec.n,pct:p});
+    }));
+    txt+=`UNIT ${u.id} — ${s.pct}% (${s.done}/${s.tot} at 100%)\n`;
+    if(!ip.length){txt+=`  No tasks started\n`;}
+    else ip.forEach(t=>{
+      const st=t.pct===100?'[DONE]':t.pct>=70?'[NEAR DONE]':t.pct>=40?'[IN PROGRESS]':'[STARTED]';
+      txt+=`  ${st} ${t.pct}% · ${t.en}  [${t.sec}]\n`;
+    });
+    txt+=`\n`;
+  });
+  doCopy(txt,'Weekly report copied!');
+}
+
+function doCopy(txt,msg){
+  if(navigator.clipboard){navigator.clipboard.writeText(txt).then(()=>alert('✅ '+msg)).catch(()=>fbCopy(txt,msg));}
+  else fbCopy(txt,msg);
+}
+function fbCopy(txt,msg){
+  const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';
+  document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+  alert('✅ '+msg);
+}
+
+// ════════════════════════════════════════════
+// CUSTOM TASKS (code: 88)
+// ════════════════════════════════════════════
+const CT_PIN='88';
+let ctUnlocked=false,ctPinCb=null,ctEditUID=null,ctEditIdx=null,ctPhotos=[];
+
+function getCT(uid){
+  const arr=(shared.customTasks&&shared.customTasks[uid])||[];
+  return Array.isArray(arr)?arr.filter(t=>t&&typeof t==='object'&&t.text):[];
+}
+
+function buildCTHtml(uid){
+  const tasks=getCT(uid);
+  const openN=tasks.filter(t=>t.status==='open').length;
+  let h=`<div id="ct-section-${uid}" style="margin-bottom:4px">
+    <div class="ct-header">
+      <div class="ct-title">⚡ Custom tasks${openN>0?`<span class="ct-open-count">${openN} open</span>`:''}
+      </div>
+      <div class="ct-add-btn" onclick="requirePin(()=>openEditor(${uid},null))">+</div>
+    </div>`;
+  if(!tasks.length){
+    h+=`<div style="padding:0 16px 12px;font-size:12px;color:var(--text3);font-style:italic">No custom tasks — tap + to add</div>`;
+  } else {
+    tasks.forEach((t,idx)=>{
+      const isDone=t.status==='done';
+      const photos=t.photos||[];
+      const photosHtml=photos.length?`<div class="ct-photos-row">${photos.map((p,pi)=>`
+        <div class="ct-photo-thumb" data-u="${uid}" data-idx="${idx}" data-pi="${pi}"
+          onclick="openPV('${uid}','',${idx},${pi},'ct')">
+          <img src="${p}" loading="lazy">
+        </div>`).join('')}</div>`:'';
+      h+=`<div class="ct-card ${isDone?'done-task':'open-task'}">
+        <div class="ct-card-top">
+          <div class="ct-dot ${isDone?'done':'open'}"></div>
+          <div class="ct-body">
+            <div class="ct-meta">
+              <span>${t.date||''}</span>
+              <span class="${isDone?'ct-done-badge':'ct-open-badge'}">${isDone?'✅ DONE':'🔴 OPEN'}</span>
+            </div>
+            <div class="ct-text">${t.text||''}</div>
+            ${photosHtml}
+          </div>
+        </div>
+        <div class="ct-actions">
+          ${!isDone?`<div class="ct-btn ct-btn-done" onclick="requirePin(()=>markCTDone(${uid},${idx}))">✅ Done</div>`:''}
+          <div class="ct-btn ct-btn-edit" onclick="requirePin(()=>openEditor(${uid},${idx}))">✏️ Edit</div>
+          <div class="ct-btn ct-btn-del" onclick="requirePin(()=>deleteCT(${uid},${idx}))">🗑 Delete</div>
+        </div>
+      </div>`;
+    });
+  }
+  h+=`</div>`;
+  return h;
+}
+function setCT(uid,arr){
+  if(!shared.customTasks)shared.customTasks={};
+  shared.customTasks[uid]=arr;shared.lastUpdate=Date.now();
+}
+
+function renderCT(uid){
+  // Simply rebuild the whole task list which includes CT at top
+  if(uid===cur) renderList();
+}
+
+// PIN
+function requirePin(cb){
+  if(ctUnlocked){cb();return;}
+  ctPinCb=cb;
+  document.getElementById('pinInput').value='';
+  document.getElementById('pinError').textContent='';
+  document.getElementById('pinOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('pinInput').focus(),300);
+}
+function confirmPin(){
+  if(document.getElementById('pinInput').value.trim()===CT_PIN){
+    ctUnlocked=true;setTimeout(()=>{ctUnlocked=false;},600000);
+    document.getElementById('pinOverlay').classList.remove('open');
+    document.getElementById('pinError').textContent='';
+    if(ctPinCb){ctPinCb();ctPinCb=null;}
+  } else {
+    document.getElementById('pinError').textContent='Wrong code. Try again.';
+    document.getElementById('pinInput').value='';
+  }
+}
+function closePin(){document.getElementById('pinOverlay').classList.remove('open');ctPinCb=null;}
+document.getElementById('pinInput').addEventListener('keydown',e=>{if(e.key==='Enter')confirmPin();});
+
+// EDITOR
+function openEditor(uid,idx){
+  ctEditUID=uid;ctEditIdx=idx;
+  const t=idx!==null?getCT(uid)[idx]:null;
+  document.getElementById('esTitle').textContent=idx!==null?'Edit task':'New custom task';
+  document.getElementById('esText').value=t?t.text||'':'';
+  ctPhotos=t&&t.photos?[...t.photos]:[];
+  renderEditorPhotos();
+  document.getElementById('editorOverlay').classList.add('open');
+}
+function closeEditor(){document.getElementById('editorOverlay').classList.remove('open');ctEditUID=null;ctEditIdx=null;ctPhotos=[];}
+document.getElementById('editorOverlay').addEventListener('click',e=>{if(e.target===document.getElementById('editorOverlay'))closeEditor();});
+
+function renderEditorPhotos(){
+  const g=document.getElementById('esPhotosGrid');
+  g.innerHTML=ctPhotos.map((p,i)=>`
+    <div class="es-photo"><img src="${p}">
+      <button class="es-photo-del" onclick="ctPhotos.splice(${i},1);renderEditorPhotos()">✕</button>
+    </div>`).join('')+
+  `<div class="es-add-photo" onclick="triggerCTPhoto()">
+    <div class="es-add-ico">📷</div>
+    <div class="es-add-lbl">Add<br>photo</div>
+  </div>`;
+}
+function triggerCTPhoto(){
+  const inp=document.getElementById('ctPhotoInput');inp.value='';
+  inp.onchange=async function(){
+    const files=Array.from(this.files);this.value='';
+    if(!files.length)return;
+    const btn=document.querySelector('.es-add-photo');
+    if(btn)btn.innerHTML='<div class="es-add-ico">⏳</div><div class="es-add-lbl">Uploading...</div>';
+    for(const file of files){
+      try{
+        const url=await uploadToCloudinary(file);
+        ctPhotos.push(url);
+        renderEditorPhotos();
+      }catch(e){
+        showToast('⚠ Upload failed — check connection');
+      }
+    }
+    renderEditorPhotos();
+  };inp.click();
+}
+async function saveCustomTask(){
+  const text=document.getElementById('esText').value.trim();
+  if(!text){alert('Please enter a description.');return;}
+  const tasks=getCT(ctEditUID);
+  const now=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  if(ctEditIdx!==null){
+    tasks[ctEditIdx].text=text;tasks[ctEditIdx].photos=[...ctPhotos];tasks[ctEditIdx].editedAt=now;
+  } else {
+    tasks.unshift({text,photos:[...ctPhotos],date:now,status:'open'});
+  }
+  setCT(ctEditUID,tasks);await fbSave();closeEditor();renderCT(ctEditUID);
+}
+async function markCTDone(uid,idx){
+  if(!confirm('Mark as done?'))return;
+  const tasks=getCT(uid);tasks[idx].status='done';
+  tasks[idx].doneAt=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  setCT(uid,tasks);await fbSave();renderCT(uid);
+}
+async function deleteCT(uid,idx){
+  if(!confirm('Delete this task?'))return;
+  const tasks=getCT(uid);tasks.splice(idx,1);
+  setCT(uid,tasks);await fbSave();renderCT(uid);
+}
+
+// ══════════════════════════════════
+// INIT
+// ══════════════════════════════════
+window.addEventListener('load',()=>{
+  setTimeout(async()=>{
+    document.getElementById('loading').style.display='none';
+    await fbLoad();
+    document.getElementById('scr-list').classList.add('active');
+    renderList();
+  },600);
+});
+</script>
+</body>
+</html>

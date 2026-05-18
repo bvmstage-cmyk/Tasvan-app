@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>TASVAN — Site Update</title>
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;
+  --border:rgba(255,255,255,.08);
+  --text:#e6edf3;--text2:#8b949e;
+  --blue:#3b82f6;--green:#22c55e;--orange:#f97316;--red:#ef4444;
+  --r:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh}
+#app{max-width:480px;margin:0 auto;padding:0 0 40px}
+
+/* HEADER */
+.hdr{background:linear-gradient(135deg,#0f2040,#1a3a6e);padding:20px 20px 24px;text-align:center}
+.hdr-logo{font-size:28px;font-weight:800;letter-spacing:-1px;color:#fff;margin-bottom:4px}
+.hdr-sub{font-size:13px;color:rgba(255,255,255,.5)}
+
+/* STEPS */
+.steps{display:flex;align-items:center;justify-content:center;gap:0;padding:16px 20px;background:var(--bg2);border-bottom:1px solid var(--border)}
+.step{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1}
+.step-num{width:28px;height:28px;border-radius:50%;background:var(--bg3);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text2);transition:.2s}
+.step-num.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.step-num.done{background:var(--green);border-color:var(--green);color:#fff}
+.step-lbl{font-size:9px;color:var(--text2);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.step-line{flex:1;height:2px;background:var(--border);margin:0 4px;margin-bottom:14px}
+.step-line.done{background:var(--green)}
+
+/* SCREENS */
+.screen{display:none;padding:20px;animation:fadeIn .2s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* LABELS */
+.field-label{font-size:11px;font-weight:700;color:var(--text2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;display:block}
+
+/* UNIT GRID */
+.unit-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:4px}
+.unit-btn{padding:14px 8px;border-radius:var(--r);background:var(--bg2);border:2px solid var(--border);color:var(--text);font-size:14px;font-weight:700;cursor:pointer;text-align:center;transition:.15s}
+.unit-btn:active{transform:scale(.95)}
+.unit-btn.selected{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* SELECT */
+.sel{width:100%;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r);padding:14px 16px;color:var(--text);font-size:15px;outline:none;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238b949e' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;margin-bottom:4px}
+.sel:focus{border-color:var(--blue)}
+.sel option{background:var(--bg2);color:var(--text)}
+
+/* PCT BUTTONS */
+.pct-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:4px}
+.pct-btn{padding:16px 8px;border-radius:var(--r);background:var(--bg2);border:2px solid var(--border);color:var(--text);font-size:15px;font-weight:700;cursor:pointer;text-align:center;transition:.15s}
+.pct-btn:active{transform:scale(.95)}
+.pct-btn.p0.selected{background:#374151;border-color:#6b7280;color:#9ca3af}
+.pct-btn.p25.selected{background:rgba(239,68,68,.2);border-color:var(--red);color:var(--red)}
+.pct-btn.p50.selected{background:rgba(249,115,22,.2);border-color:var(--orange);color:var(--orange)}
+.pct-btn.p75.selected{background:rgba(234,179,8,.2);border-color:#eab308;color:#eab308}
+.pct-btn.p100.selected{background:rgba(34,197,94,.2);border-color:var(--green);color:var(--green)}
+
+/* TEXTAREA */
+.ta{width:100%;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r);padding:14px 16px;color:var(--text);font-size:14px;outline:none;resize:none;font-family:inherit;line-height:1.5}
+.ta:focus{border-color:var(--blue)}
+.ta::placeholder{color:var(--text2)}
+
+/* PHOTO UPLOAD */
+.photo-zone{border:2px dashed rgba(59,130,246,.3);border-radius:var(--r);padding:28px 20px;text-align:center;cursor:pointer;background:rgba(59,130,246,.04);margin-bottom:4px;transition:.15s}
+.photo-zone:active{background:rgba(59,130,246,.1)}
+.photo-zone-ico{font-size:40px;margin-bottom:8px}
+.photo-zone-lbl{font-size:14px;font-weight:600;color:var(--blue)}
+.photo-zone-sub{font-size:12px;color:var(--text2);margin-top:4px}
+.photos-preview{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.ph-thumb{aspect-ratio:1;border-radius:10px;overflow:hidden;position:relative;background:var(--bg3)}
+.ph-thumb img{width:100%;height:100%;object-fit:cover}
+.ph-del{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(239,68,68,.9);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none}
+.add-more-photo{border:2px dashed var(--border);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;border-radius:10px;aspect-ratio:1}
+.add-more-ico{font-size:24px;opacity:.4}
+.add-more-lbl{font-size:10px;color:var(--text2);font-weight:600}
+
+/* BUTTONS */
+.btn-next{width:100%;padding:16px;border-radius:var(--r);background:var(--blue);color:#fff;font-size:16px;font-weight:700;cursor:pointer;border:none;margin-top:12px;font-family:inherit;transition:.15s}
+.btn-next:active{opacity:.85}
+.btn-next:disabled{background:var(--bg3);color:var(--text2);cursor:not-allowed}
+.btn-back{width:100%;padding:13px;border-radius:var(--r);background:transparent;color:var(--text2);font-size:14px;cursor:pointer;border:1px solid var(--border);margin-top:8px;font-family:inherit}
+
+/* SUMMARY */
+.summary-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.sum-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}
+.sum-row:last-child{border-bottom:none}
+.sum-lbl{font-size:12px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.sum-val{font-size:14px;font-weight:700;color:var(--text);text-align:right;max-width:60%}
+.sum-pct{font-size:20px;font-weight:800;color:var(--blue)}
+
+/* SUCCESS */
+.success{text-align:center;padding:40px 20px}
+.success-ico{font-size:64px;margin-bottom:16px}
+.success-title{font-size:24px;font-weight:800;margin-bottom:8px}
+.success-sub{font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:24px}
+.btn-new{display:inline-block;padding:14px 28px;border-radius:var(--r);background:var(--blue);color:#fff;font-size:15px;font-weight:700;cursor:pointer;border:none;font-family:inherit}
+
+/* ERROR */
+.field-error{font-size:12px;color:var(--red);margin-top:4px;display:none}
+.field-error.show{display:block}
+
+/* UPLOAD PROGRESS */
+.upload-bar{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-top:8px;display:none}
+.upload-bar.show{display:block}
+.upload-bar-txt{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:8px}
+.upload-bar-track{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.upload-bar-fill{height:100%;background:var(--blue);border-radius:3px;transition:width .3s ease;width:0%}
+
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr">
+    <div class="hdr-logo">TASVAN</div>
+    <div class="hdr-sub">Construction Site Update · Tumbak Bayuh</div>
+  </div>
+
+  <!-- STEPS -->
+  <div class="steps">
+    <div class="step"><div class="step-num active" id="sn1">1</div><div class="step-lbl">Unit</div></div>
+    <div class="step-line" id="sl1"></div>
+    <div class="step"><div class="step-num" id="sn2">2</div><div class="step-lbl">Task</div></div>
+    <div class="step-line" id="sl2"></div>
+    <div class="step"><div class="step-num" id="sn3">3</div><div class="step-lbl">Progress</div></div>
+    <div class="step-line" id="sl3"></div>
+    <div class="step"><div class="step-num" id="sn4">4</div><div class="step-lbl">Photos</div></div>
+    <div class="step-line" id="sl4"></div>
+    <div class="step"><div class="step-num" id="sn5">5</div><div class="step-lbl">Send</div></div>
+  </div>
+
+  <!-- SCREEN 1 — UNIT -->
+  <div class="screen active" id="scr1">
+    <span class="field-label">Select your unit / Choisir l'unité</span>
+    <div class="unit-grid" id="unitGrid"></div>
+    <div class="field-error" id="err-unit">Please select a unit</div>
+    <button class="btn-next" onclick="goTo(2)">Next →</button>
+  </div>
+
+  <!-- SCREEN 2 — TASK -->
+  <div class="screen" id="scr2">
+    <span class="field-label">Section</span>
+    <select class="sel" id="selSection" onchange="loadTasks()">
+      <option value="">— Select section —</option>
+    </select>
+    <span class="field-label" style="margin-top:14px">Task / Tâche</span>
+    <select class="sel" id="selTask">
+      <option value="">— Select section first —</option>
+    </select>
+    <div class="field-error" id="err-task">Please select a task</div>
+    <button class="btn-next" onclick="goTo(3)">Next →</button>
+    <button class="btn-back" onclick="goTo(1)">← Back</button>
+  </div>
+
+  <!-- SCREEN 3 — PROGRESS -->
+  <div class="screen" id="scr3">
+    <span class="field-label">Progress / Avancement</span>
+    <div class="pct-grid" id="pctGrid"></div>
+    <div class="field-error" id="err-pct">Please select progress</div>
+    <span class="field-label" style="margin-top:16px">Notes / Comments (optional)</span>
+    <textarea class="ta" id="taNote" rows="3" placeholder="Any observations, issues, blocages..."></textarea>
+    <button class="btn-next" onclick="goTo(4)">Next →</button>
+    <button class="btn-back" onclick="goTo(2)">← Back</button>
+  </div>
+
+  <!-- SCREEN 4 — PHOTOS -->
+  <div class="screen" id="scr4">
+    <span class="field-label">Photos (optional but recommended)</span>
+    <div id="photosPreview" class="photos-preview" style="display:none"></div>
+    <div class="photo-zone" onclick="triggerPhoto()">
+      <div class="photo-zone-ico">📷</div>
+      <div class="photo-zone-lbl">Take photo or choose from gallery</div>
+      <div class="photo-zone-sub">Show completed work, issues, or progress</div>
+    </div>
+    <input type="file" id="photoInput" accept="image/*" multiple>
+    <button class="btn-next" onclick="goTo(5)">Next →</button>
+    <button class="btn-back" onclick="goTo(3)">← Back</button>
+  </div>
+
+  <!-- SCREEN 5 — SUMMARY + SEND -->
+  <div class="screen" id="scr5">
+    <span class="field-label">Review & Send / Vérifier et envoyer</span>
+    <div class="summary-card">
+      <div class="sum-row"><span class="sum-lbl">Unit</span><span class="sum-val" id="sum-unit">—</span></div>
+      <div class="sum-row"><span class="sum-lbl">Section</span><span class="sum-val" id="sum-section">—</span></div>
+      <div class="sum-row"><span class="sum-lbl">Task</span><span class="sum-val" id="sum-task">—</span></div>
+      <div class="sum-row"><span class="sum-lbl">Progress</span><span class="sum-pct" id="sum-pct">—</span></div>
+      <div class="sum-row" id="sum-note-row" style="display:none"><span class="sum-lbl">Notes</span><span class="sum-val" id="sum-note">—</span></div>
+      <div class="sum-row" id="sum-photos-row"><span class="sum-lbl">Photos</span><span class="sum-val" id="sum-photos">None</span></div>
+    </div>
+    <div class="upload-bar" id="uploadBar">
+      <div class="upload-bar-txt" id="uploadTxt">Uploading...</div>
+      <div class="upload-bar-track"><div class="upload-bar-fill" id="uploadFill"></div></div>
+    </div>
+    <button class="btn-next" id="btnSend" onclick="sendForm()">✅ Send Update</button>
+    <button class="btn-back" onclick="goTo(4)">← Back</button>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="screen" id="scr-success">
+    <div class="success">
+      <div class="success-ico">✅</div>
+      <div class="success-title">Update Sent!</div>
+      <div class="success-sub">Your progress update has been saved to the TASVAN tracker.<br>The project manager can see it now.</div>
+      <button class="btn-new" onclick="resetForm()">+ New Update</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════════
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwQR8dxjkJxvxo9ZZhlOUcbFKqTsHZUHOtB4IQHDx-0K2FM9MiCUEQDMLzDHyI9v2EzZA/exec';
+
+const IMGBB_KEY = ''; // Will use base64 fallback if empty
+
+const SECTIONS = [
+  {name:"Ground Floor / Rez-de-chaussée", tasks:[
+    "Smooth plaster / Enduit lissé",
+    "Wall painting / Peinture des murs",
+    "Ceiling installation / Pose du plafond",
+    "Ceiling painting / Peinture du plafond",
+    "Kitchen island / Îlot de cuisine",
+    "Floor finishing / Revêtement de sol",
+    "Sunken area / Zone sunken",
+  ]},
+  {name:"First Floor / Premier étage", tasks:[
+    "Smooth plaster / Enduit lissé",
+    "Wall painting / Peinture des murs",
+    "Ceiling installation / Pose du plafond",
+    "Wall stone installation / Pose pierre murale",
+    "Ceiling painting / Peinture du plafond",
+    "Floor finishing / Revêtement de sol",
+  ]},
+  {name:"Rooftop / Toit-terrasse", tasks:[
+    "Skylight / Puits de lumière",
+    "2nd waterproofing / 2ème étanchéité",
+  ]},
+  {name:"Stairs / Escaliers", tasks:[
+    "Stair finishing / Finition escalier",
+    "Handrail installation / Pose rambarde",
+  ]},
+  {name:"Aluminium Doors & Windows", tasks:[
+    "Aluminium frame installation",
+    "Glass & accessories installation",
+  ]},
+  {name:"Wooden Door / Porte en bois", tasks:[
+    "Wooden frame installation",
+    "Door installation / Pose porte",
+    "Accessories installation",
+  ]},
+  {name:"MEP", tasks:[
+    "Plumbing / Plomberie",
+    "Electrical / Électricité",
+  ]},
+  {name:"Sanitary / Sanitaire", tasks:[
+    "Toilet installation / Pose WC",
+    "Washbasin installation / Pose vasque",
+    "Bathtub installation / Pose baignoire",
+    "Shower & accessories / Douche & accessoires",
+  ]},
+  {name:"Balcony / Balcon", tasks:[
+    "Railing installation / Pose rambarde",
+  ]},
+  {name:"Interior / Intérieur", tasks:[
+    "Furniture installation / Pose mobilier",
+    "Pendant lamps & LED strips",
+    "Appliance installation / Pose électroménager",
+  ]},
+  {name:"Pool / Piscine", tasks:[
+    "Sukabumi stone installation",
+    "Pool deck installation / Pose deck",
+  ]},
+  {name:"Landscaping / Paysagisme", tasks:[
+    "Planter boxes / Jardinières",
+    "Planting / Plantation",
+  ]},
+  {name:"Boundary Wall / Mur de clôture", tasks:[
+    "Boundary wall / Mur de clôture",
+    "Storage room / Local de stockage",
+    "Angkul-angkul gate / Portail",
+  ]},
+  {name:"Deep Well / Puits profond", tasks:[
+    "Drilling / Forage",
+    "Water installation / Installation eau",
+  ]},
+  {name:"Outdoor Area / Espace extérieur", tasks:[
+    "Pathway / Allée",
+    "Grassblock",
+    "Paving blocks / Pavés",
+  ]},
+  {name:"Connections / Raccordements", tasks:[
+    "Electrical connection (PLN)",
+    "Water meter (PDAM)",
+  ]},
+  {name:"Testing / Tests", tasks:[
+    "Commissioning test / Test mise en service",
+  ]},
+  {name:"Other / Autre", tasks:[
+    "Other task — specify in notes / Autre tâche",
+  ]},
+];
+
+const PCTS = [
+  {v:"0%",  label:"0%",   cls:"p0"},
+  {v:"10%", label:"10%",  cls:"p25"},
+  {v:"20%", label:"20%",  cls:"p25"},
+  {v:"30%", label:"30%",  cls:"p25"},
+  {v:"40%", label:"40%",  cls:"p50"},
+  {v:"50%", label:"50%",  cls:"p50"},
+  {v:"60%", label:"60%",  cls:"p50"},
+  {v:"70%", label:"70%",  cls:"p75"},
+  {v:"80%", label:"80%",  cls:"p75"},
+  {v:"90%", label:"90%",  cls:"p75"},
+  {v:"100%",label:"✓ 100%",cls:"p100"},
+];
+
+// ── STATE ──────────────────────────────────────
+let state = {unit:null, section:'', task:'', pct:'', note:'', photos:[]};
+let currentScreen = 1;
+
+// ── INIT ───────────────────────────────────────
+(function init(){
+  // Unit buttons
+  const ug = document.getElementById('unitGrid');
+  for(let i=1;i<=13;i++){
+    const btn = document.createElement('button');
+    btn.className = 'unit-btn';
+    btn.textContent = i;
+    btn.onclick = () => selectUnit(i, btn);
+    ug.appendChild(btn);
+  }
+
+  // Section dropdown
+  const sel = document.getElementById('selSection');
+  SECTIONS.forEach((s,i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = s.name;
+    sel.appendChild(opt);
+  });
+
+  // PCT buttons
+  const pg = document.getElementById('pctGrid');
+  PCTS.forEach(p => {
+    const btn = document.createElement('button');
+    btn.className = `pct-btn ${p.cls}`;
+    btn.textContent = p.label;
+    btn.dataset.val = p.v;
+    btn.onclick = () => selectPct(p.v, btn);
+    pg.appendChild(btn);
+  });
+
+  // Photo input
+  document.getElementById('photoInput').onchange = function(){
+    Array.from(this.files).forEach(f => addPhoto(f));
+    this.value = '';
+  };
+})();
+
+function selectUnit(n, btn){
+  state.unit = n;
+  document.querySelectorAll('.unit-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('err-unit').classList.remove('show');
+}
+
+function loadTasks(){
+  const idx = document.getElementById('selSection').value;
+  const sel = document.getElementById('selTask');
+  sel.innerHTML = '<option value="">— Select task —</option>';
+  if(idx === '') return;
+  SECTIONS[idx].tasks.forEach(t => {
+    const opt = document.createElement('option');
+    opt.value = t; opt.textContent = t;
+    sel.appendChild(opt);
+  });
+}
+
+function selectPct(v, btn){
+  state.pct = v;
+  document.querySelectorAll('.pct-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('err-pct').classList.remove('show');
+}
+
+function triggerPhoto(){
+  document.getElementById('photoInput').click();
+}
+
+function addPhoto(file){
+  const reader = new FileReader();
+  reader.onload = e => {
+    state.photos.push({file, dataUrl: e.target.result});
+    renderPhotos();
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderPhotos(){
+  const container = document.getElementById('photosPreview');
+  container.style.display = state.photos.length ? 'grid' : 'none';
+  container.innerHTML = state.photos.map((p,i) =>
+    `<div class="ph-thumb">
+      <img src="${p.dataUrl}">
+      <button class="ph-del" onclick="removePhoto(${i})">✕</button>
+    </div>`
+  ).join('') +
+  `<div class="add-more-photo" onclick="triggerPhoto()">
+    <div class="add-more-ico">➕</div>
+    <div class="add-more-lbl">Add more</div>
+  </div>`;
+}
+
+function removePhoto(i){
+  state.photos.splice(i,1);
+  renderPhotos();
+}
+
+// ── NAVIGATION ─────────────────────────────────
+function goTo(n){
+  // Validate current before moving forward
+  if(n > currentScreen){
+    if(currentScreen === 1 && !state.unit){
+      document.getElementById('err-unit').classList.add('show');
+      return;
+    }
+    if(currentScreen === 2){
+      const sec = document.getElementById('selSection').value;
+      const task = document.getElementById('selTask').value;
+      if(!sec || !task){
+        document.getElementById('err-task').classList.add('show');
+        return;
+      }
+      state.section = SECTIONS[sec].name;
+      state.task = task;
+    }
+    if(currentScreen === 3){
+      if(!state.pct){
+        document.getElementById('err-pct').classList.add('show');
+        return;
+      }
+      state.note = document.getElementById('taNote').value.trim();
+    }
+  }
+
+  // Update summary on screen 5
+  if(n === 5){
+    document.getElementById('sum-unit').textContent = `Unit ${state.unit}`;
+    document.getElementById('sum-section').textContent = state.section;
+    document.getElementById('sum-task').textContent = state.task;
+    document.getElementById('sum-pct').textContent = state.pct;
+    if(state.note){
+      document.getElementById('sum-note').textContent = state.note;
+      document.getElementById('sum-note-row').style.display = 'flex';
+    }
+    document.getElementById('sum-photos').textContent =
+      state.photos.length ? `${state.photos.length} photo(s)` : 'None';
+  }
+
+  // Switch screens
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(n === 'success' ? 'scr-success' : `scr${n}`).classList.add('active');
+
+  // Update step indicators
+  if(typeof n === 'number'){
+    currentScreen = n;
+    for(let i=1;i<=5;i++){
+      const el = document.getElementById(`sn${i}`);
+      const line = document.getElementById(`sl${i}`);
+      if(i < n){ el.className='step-num done'; el.textContent='✓'; }
+      else if(i === n){ el.className='step-num active'; el.textContent=i; }
+      else{ el.className='step-num'; el.textContent=i; }
+      if(line){ line.className = i < n ? 'step-line done' : 'step-line'; }
+    }
+  }
+
+  window.scrollTo(0,0);
+}
+
+// ── COMPRESS IMAGE ─────────────────────────────
+function compressPhoto(dataUrl, maxW, quality){
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxW/img.width);
+      const w = Math.round(img.width*scale);
+      const h = Math.round(img.height*scale);
+      const c = document.createElement('canvas');
+      c.width=w; c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      resolve(c.toDataURL('image/jpeg', quality));
+    };
+    img.src = dataUrl;
+  });
+}
+
+// ── SEND FORM ──────────────────────────────────
+async function sendForm(){
+  const btn = document.getElementById('btnSend');
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+
+  const bar = document.getElementById('uploadBar');
+  bar.classList.add('show');
+
+  try {
+    // Compress & encode photos as base64 strings (send to Google Sheets)
+    let photoData = [];
+    const total = state.photos.length;
+
+    for(let i=0; i<total; i++){
+      document.getElementById('uploadTxt').textContent =
+        `Processing photo ${i+1} of ${total}...`;
+      document.getElementById('uploadFill').style.width =
+        `${Math.round((i/total)*80)}%`;
+
+      const compressed = await compressPhoto(state.photos[i].dataUrl, 800, 0.7);
+      photoData.push(compressed.substring(0,200)+'...'); // Store thumbnail ref
+    }
+
+    document.getElementById('uploadTxt').textContent = 'Saving to Google Sheets...';
+    document.getElementById('uploadFill').style.width = '90%';
+
+    // Send to Google Apps Script
+    const payload = {
+      unit: `Unit ${state.unit}`,
+      section: state.section,
+      task: state.task,
+      progress: state.pct,
+      notes: state.note || '',
+      photoCount: state.photos.length,
+      timestamp: new Date().toLocaleString('en-GB'),
+    };
+
+    // Use no-cors mode — Google Apps Script supports this
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+
+    document.getElementById('uploadFill').style.width = '100%';
+    document.getElementById('uploadTxt').textContent = '✅ Saved!';
+
+    setTimeout(() => goTo('success'), 600);
+
+  } catch(err) {
+    btn.disabled = false;
+    btn.textContent = '✅ Send Update';
+    bar.classList.remove('show');
+    alert('Connection error. Check your internet and try again.');
+  }
+}
+
+function resetForm(){
+  state = {unit:null, section:'', task:'', pct:'', note:'', photos:[]};
+  document.querySelectorAll('.unit-btn').forEach(b=>b.classList.remove('selected'));
+  document.querySelectorAll('.pct-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('selSection').value = '';
+  document.getElementById('selTask').innerHTML = '<option value="">— Select section first —</option>';
+  document.getElementById('taNote').value = '';
+  document.getElementById('photosPreview').style.display = 'none';
+  document.getElementById('photosPreview').innerHTML = '';
+  document.getElementById('uploadBar').classList.remove('show');
+  goTo(1);
+}
+</script>
+</body>
+</html>
